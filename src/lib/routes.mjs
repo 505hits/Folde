@@ -14,6 +14,9 @@ export const PAGE_SLUGS = {
   blog: { en: "blog", fr: "blog", es: "blog" },
   affiliates: { en: "affiliates", fr: "affiliation", es: "afiliados" },
   landing: { fr: "faire-part-mariage-numerique", es: "invitaciones-de-boda-digitales" },
+  legal: { en: "legal", fr: "mentions-legales", es: "aviso-legal" },
+  privacy: { en: "privacy", fr: "confidentialite", es: "privacidad" },
+  terms: { en: "terms", fr: "cgv", es: "condiciones" },
 };
 
 // Blog posts that cover the same topic in several languages, keyed by the

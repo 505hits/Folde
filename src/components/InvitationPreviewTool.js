@@ -126,7 +126,6 @@ function InvitationVariant({ article, title, subtitle, locale = "en" }) {
             isImage={style.isImage || false}
             showEnvelope={opening}
             active={playing}
-            preloadEnvelopeFrame
             language={locale}
           />
         </div>

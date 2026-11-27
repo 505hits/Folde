@@ -3,6 +3,7 @@ import { blogPostsFr } from "@/lib/blog-fr";
 import { blogPostsEs } from "@/lib/blog-es";
 import { PAGE_SLUGS, absolute, blogPath, pagePath } from "@/lib/routes.mjs";
 import { articleAlternates, pageAlternates } from "@/lib/seo";
+import { legalComplete } from "@/lib/legal";
 
 // Bump a page's date when its content changes; Google ignores lastmod values that never match reality.
 const LAST_MODIFIED = { home: "2026-11-26", collections: "2026-11-26", packages: "2026-11-26" };
@@ -12,6 +13,7 @@ const DEFAULT_MODIFIED = "2026-10-21";
 export default function sitemap() {
   const pages = [];
   for (const key of Object.keys(PAGE_SLUGS)) {
+    if (["legal", "privacy", "terms"].includes(key) && !legalComplete()) continue;
     for (const locale of ["en", "fr", "es"]) {
       if (PAGE_SLUGS[key][locale] === undefined) continue;
       pages.push({

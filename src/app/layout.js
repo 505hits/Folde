@@ -7,11 +7,16 @@ import { SITE_URL } from "@/lib/routes.mjs";
 import { OG_IMAGE, organizationSchema, websiteSchema } from "@/lib/seo";
 import { DatabaseProvider } from "@/context/DatabaseContext";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-body" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const zenOldMincho = Zen_Old_Mincho({
   weight: ['400', '700'],
   subsets: ["latin"],
-  variable: "--font-heading"
+  variable: "--font-zen",
+  display: "swap",
+  // Zen Old Mincho is a Japanese font split into ~120 files: preloading them all
+  // cost 1-2 MB per page. Without preload the browser only fetches the files that
+  // contain the characters actually displayed (latin).
+  preload: false,
 });
 
 export const metadata = {
@@ -32,12 +37,13 @@ export default async function RootLayout({ children }) {
   const requestedLocale = requestHeaders.get("x-folde-locale");
   const locale = requestedLocale === "es" || requestedLocale === "fr" ? requestedLocale : "en";
   return (
-    <html lang={locale}>
+    <html lang={locale} className={`${inter.variable} ${zenOldMincho.variable}`}>
       <head>
-        <Script src="https://www.googletagmanager.com/gtag/js?id=G-G5CB9NQHZL" strategy="afterInteractive" />
-        <Script id="google-analytics" strategy="afterInteractive">
+        {/* gtag.js itself is loaded by CookieConsent, only after the visitor accepts. */}
+        <Script id="google-analytics" strategy="beforeInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
 gtag('js', new Date());
 gtag('config', 'G-G5CB9NQHZL');`}
         </Script>
@@ -46,7 +52,7 @@ gtag('config', 'G-G5CB9NQHZL');`}
           dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationSchema, websiteSchema]) }}
         />
       </head>
-      <body className={`${inter.variable} ${zenOldMincho.variable}`}>
+      <body>
         <DatabaseProvider>
           <SiteLayout>{children}</SiteLayout>
         </DatabaseProvider>

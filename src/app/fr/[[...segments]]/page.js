@@ -3,6 +3,9 @@ import { landingContent } from "@/lib/landing-content";
 import { localizedMetadata, renderLocalized } from "@/lib/localized-route";
 
 const pageMetadata = {
+  legal: { title: "Mentions légales | FOLDÈ", description: "Éditeur, hébergeur et coordonnées du site folde-wedding.com." },
+  privacy: { title: "Politique de confidentialité | FOLDÈ", description: "Les données personnelles collectées par FOLDÈ, pourquoi, qui les traite et comment exercer vos droits." },
+  terms: { title: "Conditions générales de vente | FOLDÈ", description: "Formules FOLDÈ, prix, livraison, rétractation et remboursement." },
   home: { title: "FOLDÈ – Faire-part et site de mariage en ligne, avec RSVP", description: "Créez un faire-part de mariage élégant qui s’envoie par lien : RSVP en ligne, programme, plan d’accès, galerie photo et gestion des invités en temps réel." },
   landing: { title: landingContent.fr.metaTitle, description: landingContent.fr.description },
   collections: { title: "Modèles de faire-part de mariage numérique | FOLDÈ", description: "47 modèles de faire-part de mariage numérique : ouverture d’enveloppe animée, papeterie illustrée Signature, RSVP intégré. Aperçu gratuit avec vos prénoms." },

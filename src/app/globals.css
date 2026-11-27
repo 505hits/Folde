@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Zen+Old+Mincho:wght@400;700&display=swap');
+/* Inter and Zen Old Mincho are self-hosted by next/font in src/app/layout.js (latin only). */
 
 @font-face {
   font-family: 'Harmond';
@@ -18,8 +18,8 @@
   --color-accent-light: #F0DFC0;
 
   /* Typography */
-  --font-heading: 'Zen Old Mincho', serif;
-  --font-body: 'Inter', sans-serif;
+  --font-heading: var(--font-zen), 'Zen Old Mincho', serif;
+  --font-body: var(--font-inter), 'Inter', sans-serif;
 
   /* Spacing */
   --section-padding: 7rem 0;

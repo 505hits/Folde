@@ -3,6 +3,9 @@ import { landingContent } from "@/lib/landing-content";
 import { localizedMetadata, renderLocalized } from "@/lib/localized-route";
 
 const pageMetadata = {
+  legal: { title: "Aviso legal | FOLDÈ", description: "Titular, alojamiento y datos de contacto de folde-wedding.com." },
+  privacy: { title: "Política de privacidad | FOLDÈ", description: "Qué datos personales recoge FOLDÈ, para qué, quién los trata y cómo ejercer vuestros derechos." },
+  terms: { title: "Condiciones generales de venta | FOLDÈ", description: "Planes de FOLDÈ, precios, entrega, desistimiento y reembolsos." },
   home: { title: "FOLDÈ – Invitaciones y web de boda online con confirmación", description: "Cread una invitación de boda elegante que se comparte con un enlace: confirmación de asistencia online, horarios, mapa, galería de fotos y gestión de invitados." },
   landing: { title: landingContent.es.metaTitle, description: landingContent.es.description },
   collections: { title: "Plantillas de invitaciones de boda digitales | FOLDÈ", description: "47 plantillas de invitaciones de boda digitales: sobre animado, papelería ilustrada Signature y confirmación integrada. Vista previa gratis con vuestros nombres." },

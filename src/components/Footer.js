@@ -56,9 +56,10 @@ export default function Footer() {
           <Link href="mailto:folde.wedding@gmail.com">folde.wedding@gmail.com</Link>
         </div>
         <div className="footer-links" style={{ marginTop: '0.5rem' }}>
-          <Link href="/legal">{t.legal}</Link>
-          <Link href="/privacy">{t.privacy}</Link>
-          <Link href="/terms">{t.terms}</Link>
+          <Link href={pagePath(locale, "legal")}>{t.legal}</Link>
+          <Link href={pagePath(locale, "privacy")}>{t.privacy}</Link>
+          <Link href={pagePath(locale, "terms")}>{t.terms}</Link>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("folde:cookies"))} style={{ background: "none", border: 0, padding: 0, color: "inherit", font: "inherit", cursor: "pointer" }}>Cookies</button>
         </div>
         <p className="footer-copy">
           © {new Date().getFullYear()} FOLDÈ Design. {t.rights}

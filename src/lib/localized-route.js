@@ -10,6 +10,8 @@ import Checkout from "@/app/checkout/page";
 import Dashboard from "@/app/dashboard/page";
 import Success from "@/app/success/page";
 import LandingPage from "@/components/LandingPage";
+import LegalPage from "@/components/LegalPage";
+import { legalComplete } from "@/lib/legal";
 import AffiliateLanding from "@/components/affiliates/AffiliateLanding";
 import AffiliateDashboard from "@/components/affiliates/AffiliateDashboard";
 import { PAGE_SLUGS, absolute, blogPath, pagePath } from "@/lib/routes.mjs";
@@ -52,7 +54,9 @@ export function localizedMetadata(locale, segments, getPost, pageMetadata) {
   }
   const page = pageMetadata[route.key];
   const url = absolute(pagePath(locale, route.key));
+  const hidden = ["legal", "privacy", "terms"].includes(route.key) && !legalComplete();
   return {
+    ...(hidden ? { robots: { index: false, follow: true } } : {}),
     title: { absolute: page.title },
     description: page.description,
     alternates: pageAlternates(locale, route.key),
@@ -78,6 +82,7 @@ export function renderLocalized(locale, segments, getPost) {
     case "success": return <Success locale={locale} />;
     case "affiliates": return <AffiliateLanding locale={locale} />;
     case "affiliate-dashboard": return <AffiliateDashboard locale={locale} />;
+    case "legal": case "privacy": case "terms": return <LegalPage kind={route.key} locale={locale} />;
     default: notFound();
   }
 }

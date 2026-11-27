@@ -72,9 +72,24 @@ export default function TemplateHeroPreview({
   const [videoLoaded, setVideoLoaded] = useState(false);
   const envelopeVideoRef = useRef(null);
   const heroVideoRef = useRef(null);
+  // Nothing is downloaded until the card is close to the screen: the home page and
+  // the collections page hold dozens of these previews at once.
+  const rootRef = useRef(null);
+  const [nearScreen, setNearScreen] = useState(false);
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node || nearScreen) return;
+    if (typeof IntersectionObserver === 'undefined') { const id = setTimeout(() => setNearScreen(true)); return () => clearTimeout(id); }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setNearScreen(true); observer.disconnect(); }
+    }, { rootMargin: '200px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [nearScreen]);
 
   const heroPoster = previewImage || getFirstFramePoster(videoSrc);
   const envelopePoster = getFirstFramePoster(envelopeSrc, true);
+  const loadEnvelopeFrame = (preloadEnvelopeFrame || !envelopePoster) && (nearScreen || videoActive);
   const isHeroImg = isImage || (videoSrc && videoSrc.match(/\.(jpeg|jpg|gif|png|webp|svg)(\?.*)?$/i));
   const isEnvImg = envelopeSrc && envelopeSrc.match(/\.(jpeg|jpg|gif|png|webp|svg)(\?.*)?$/i);
 
@@ -146,6 +161,7 @@ export default function TemplateHeroPreview({
 
   return (
     <div
+      ref={rootRef}
       onClick={handleActivateVideo}
       style={{
         position: 'relative',
@@ -176,13 +192,13 @@ export default function TemplateHeroPreview({
           ) : (
             <video
               ref={envelopeVideoRef}
-              src={preloadEnvelopeFrame || !envelopePoster ? getFirstFrameVideoSrc(envelopeSrc) : undefined}
+              src={loadEnvelopeFrame ? getFirstFrameVideoSrc(envelopeSrc) : undefined}
               muted
               playsInline
               poster={envelopePoster}
-              preload={preloadEnvelopeFrame || !envelopePoster ? "metadata" : "none"}
+              preload={loadEnvelopeFrame ? "metadata" : "none"}
               onError={() => setEnvelopeDismissed(true)}
-              fetchPriority={preloadEnvelopeFrame ? "high" : "auto"}
+              fetchPriority={loadEnvelopeFrame ? "high" : "auto"}
               onEnded={handleVideoEnded}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
