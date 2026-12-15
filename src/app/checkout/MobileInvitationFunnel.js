@@ -257,7 +257,7 @@ export default function MobileInvitationFunnel({
 
         {screen === 1 && (
           <div className={styles.dateCard}>
-            <input type="date" autoFocus value={previewDate === "TBD" ? "" : previewDate} onChange={(event) => setPreviewDate(event.target.value)} min={new Date().toISOString().split("T")[0]} />
+            <input type="date" value={previewDate === "TBD" ? "" : previewDate} onChange={(event) => setPreviewDate(event.target.value)} min={new Date().toISOString().split("T")[0]} />
             <button
               type="button"
               onClick={() => setPreviewDate("TBD")}

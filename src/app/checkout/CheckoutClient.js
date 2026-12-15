@@ -255,7 +255,7 @@ const inputStyle = {
   borderRadius: '12px',
   border: '1px solid #e0dcd7',
   backgroundColor: '#faf8f5',
-  fontSize: '0.95rem',
+  fontSize: 'max(16px, 0.95rem)',
   outline: 'none',
   fontFamily: 'inherit',
   boxSizing: 'border-box',
@@ -373,7 +373,7 @@ function CheckoutContent({ locale = "en" }) {
   const [resumeFunnel,setResumeFunnel] = useState(false);
   const [resuming,setResuming] = useState(false);
   useEffect(()=>{let active=true; const check=async()=>{const {data:{session}}=await supabase.auth.getSession();if(session && await hasPaidAccess(session) && active)router.replace(locale==='en'?'/dashboard':`/${locale}/dashboard`);};check().catch(()=>{});const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{setTimeout(()=>check().catch(()=>{}),0);});return()=>{active=false;subscription.unsubscribe();};},[locale,router]);
-  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(null);
   const [desktopPreviewStage, setDesktopPreviewStage] = useState('editing');
   const [desktopSaving, setDesktopSaving] = useState(false);
   // Email first, then the password (sign in, or account created on the spot).
@@ -1155,6 +1155,11 @@ function CheckoutContent({ locale = "en" }) {
         </div>
       </div>
     );
+  }
+
+  // Avoid flashing the desktop form before the mobile viewport is known.
+  if (isMobileViewport === null && step === 1) {
+    return <div aria-busy="true" style={{ minHeight: '100svh', background: '#faf7f1' }} />;
   }
 
   if (isMobileViewport && step === 1) {

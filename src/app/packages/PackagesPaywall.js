@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import BordeauxTemplate from "@/components/templates/BordeauxTemplate";
+import { useEffect, useLayoutEffect, useState } from "react";
+import InvitationPhone from "@/components/InvitationPhone";
+import { restorePricingPreview } from "@/lib/pricing-preview.mjs";
 import {hasPaidAccess} from '@/lib/purchase-access.mjs';
 import CheckoutAuth from '@/components/CheckoutAuth';
 import StripeCheckoutSheet from "@/components/StripeCheckoutSheet";
 import { supabase } from '@/lib/supabase';
 import { useDatabase } from '@/context/DatabaseContext';
 import styles from "./offers.module.css";
+import previewStyles from "./preview-layout.module.css";
 import { CURRENCY, PLAN_ITEMS, planItem, track } from "@/lib/analytics";
 
 const content = {
@@ -87,68 +89,13 @@ const plans = [
   { id: "expert", checkoutId: "Custom", regularPrice: 149 },
 ];
 
-const fallbackPreview = {
-  language: "en",
-  partner1: "Sofia",
-  partner2: "Mateo",
-  date: "SEP 19, 2026",
-  time: "16:00",
-  ceremonyVenue: "Your Dream Venue",
-  receptionVenue: "",
-  themeId: "romanticgarden",
-  videos: {
-    envelope: "https://eftesa.com/assets/themes/romantic-garden/Floral-garden-intro-video.mp4",
-    hero: "/images/blog/destination-wedding.webp",
-  },
-  timeline: [
-    { time: "15:00", title: "Ceremony" },
-    { time: "16:30", title: "Cocktail" },
-    { time: "19:00", title: "Dinner" },
-  ],
-  accommodations: [],
-  menu: [],
-  sections: { showIntro: true, showVenue: true, showSchedule: true, showRSVP: true, showGallery: true, showDressCode: true, showGuestGallery: true },
-  gallery: [],
-  guestGallery: [],
-  images: {},
-};
-
-function InvitationPhone({ data, compact = false }) {
-  const screenRef = useRef(null);
-  const [nativeHeight, setNativeHeight] = useState(850);
-  useEffect(() => {
-    const screen = screenRef.current;
-    if (!screen) return;
-    const observer = new ResizeObserver(() => {
-      if (!screen.clientWidth) return;
-      const scale = screen.clientWidth / 450;
-      screen.style.setProperty('--preview-scale', String(scale));
-      const next = Math.round(screen.clientHeight / scale);
-      setNativeHeight(previous => previous === next ? previous : next);
-    });
-    observer.observe(screen);
-    return () => observer.disconnect();
-  }, []);
-  const previewKey = `${data.themeId}-${data.videos?.envelope}-${data.videos?.hero}`;
-  return (
-    <div className={compact ? styles.phone : styles.finalPhone}>
-      <div className={compact ? styles.notch : styles.finalNotch} />
-      <div ref={screenRef} className={styles.phoneScreen} tabIndex={0} role="region" aria-label={data.language === 'fr' ? 'Aperçu interactif de votre invitation' : data.language === 'es' ? 'Vista previa interactiva de vuestra invitación' : 'Interactive invitation preview'}>
-        <div className={styles.phoneTemplate}>
-          <BordeauxTemplate embedded key={previewKey} data={{ ...data, previewMode: true }} editMode={false} autoPlaySimulation={false} heroHeight={`${nativeHeight}px`} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function PackagesPaywall({ locale = "en" }) {
   const { currentUser } = useDatabase();
   const [needsAuth, setNeedsAuth] = useState(false);
   useEffect(()=>{let active=true;const check=async()=>{const {data:{session}}=await supabase.auth.getSession();if(session && await hasPaidAccess(session) && active)window.location.replace(locale==='en'?'/dashboard':`/${locale}/dashboard`);};check().catch(()=>{});const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{setTimeout(()=>check().catch(()=>{}),0);});return()=>{active=false;subscription.unsubscribe();};},[locale]);
   const copy = content[locale] || content.en;
   const [selectedId, setSelectedId] = useState("standard");
-  const [previewData, setPreviewData] = useState({ ...fallbackPreview, language: locale });
+  const [previewData, setPreviewData] = useState(() => restorePricingPreview({}, locale));
   const [showPaymentSheet, setShowPaymentSheet] = useState(false);
   const [embeddedCheckout, setEmbeddedCheckout] = useState(null);
   const [paymentLoading, setPaymentLoading] = useState(false);
@@ -183,9 +130,7 @@ export default function PackagesPaywall({ locale = "en" }) {
     let frameId;
     try {
       const draft = JSON.parse(savedDraft);
-      if (draft.previewData) {
-        frameId = window.requestAnimationFrame(() => setPreviewData({ ...draft.previewData, language: locale }));
-      }
+      frameId = window.requestAnimationFrame(() => setPreviewData(restorePricingPreview(draft, locale)));
     } catch (error) {
       console.warn("Unable to restore the live preview on the packages page.", error);
     }
@@ -283,30 +228,7 @@ export default function PackagesPaywall({ locale = "en" }) {
       {needsAuth && <CheckoutAuth locale={locale} onClose={() => setNeedsAuth(false)} onReady={() => { setNeedsAuth(false); return startStripeCheckout(); }} />}
       {showPaymentSheet && <StripeCheckoutSheet locale={locale} planName={selectedCopy.name} amount={selectedPrice} clientSecret={embeddedCheckout?.clientSecret} sessionId={embeddedCheckout?.sessionId} returnUrl={embeddedCheckout?.returnUrl} onClose={() => setShowPaymentSheet(false)} onFallback={startHostedCheckout} paymentError={paymentError} invitationNames={`${previewData.partner1} & ${previewData.partner2}`} />}
       <section className={styles.paywall} aria-labelledby="packages-title">
-        <div className={styles.preview}>
-          <div className={styles.previewCopy}>
-            <span>{copy.preview}</span>
-            <strong>{copy.previewTitle}</strong>
-            <a href="#invitation-preview" className={styles.previewLink}>{copy.seePreview}<span aria-hidden="true">↓</span></a>
-          </div>
-        </div>
-
         <div className={styles.content}>
-          <section id="invitation-preview" className={styles.afterPayment} aria-labelledby="after-payment-title">
-            <div className={styles.afterCopy}>
-              <p>{copy.afterEyebrow}</p>
-              <h2 id="after-payment-title">{copy.afterTitle}</h2>
-              <span>{copy.afterText}</span>
-              <ul>
-                {copy.afterPoints.map((point) => <li key={point}><i aria-hidden="true">✓</i>{point}</li>)}
-              </ul>
-            </div>
-            <div className={styles.finalPreview}>
-              <div className={styles.previewNotice}><strong>{copy.previewBadge}</strong><span>{copy.previewEditable}</span></div>
-              <InvitationPhone data={previewData} />
-              <small>{copy.phoneHint}</small>
-            </div>
-          </section>
           <header className={styles.heading}>
             <p>{copy.eyebrow}</p>
             <h1 id="packages-title">{copy.title}</h1>
@@ -336,6 +258,23 @@ export default function PackagesPaywall({ locale = "en" }) {
               );
             })}
           </div>
+
+          <section id="invitation-preview" className={previewStyles.section} aria-labelledby="after-payment-title">
+            <div className={previewStyles.copy}>
+              <p>{copy.afterEyebrow}</p>
+              <h2 id="after-payment-title">{copy.afterTitle}</h2>
+              <span>{copy.afterText}</span>
+              <ul>
+                {copy.afterPoints.map((point) => <li key={point}><i aria-hidden="true">✓</i>{point}</li>)}
+              </ul>
+            </div>
+            <div className={previewStyles.phone}>
+              <InvitationPhone data={previewData} title={copy.seePreview} />
+              <small>{copy.previewHint}</small>
+              <div className={previewStyles.notice}><strong>{copy.previewBadge}</strong><span>{copy.previewEditable}</span></div>
+            </div>
+          </section>
+
 
 
         </div>

@@ -206,7 +206,10 @@ export default function Home({ locale = 'en' }) {
             <p className="text-lg animate-fade-in-up delay-2">
               {copy.heroText}
             </p>
-            <form action={link('/checkout')} method="get" onSubmit={() => track('start_invitation', { location: 'home_hero_form' })} className={`${styles.mobileHeroStarter} animate-fade-in-up delay-3`}>
+            <form action={link('/checkout')} method="get" onSubmit={(event) => {
+              event.currentTarget.querySelector('input:focus')?.blur();
+              track('start_invitation', { location: 'home_hero_form' });
+            }} className={`${styles.mobileHeroStarter} animate-fade-in-up delay-3`}>
               <strong>{copy.starterTitle}</strong>
               <div className={styles.mobileNameFields}>
                 <label><span>{copy.firstName}</span><input name="partner1" autoComplete="given-name" required placeholder="Anna" /></label>

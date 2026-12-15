@@ -13,6 +13,8 @@ const FULLSCREEN = ["/dashboard", "/checkout", "/es/checkout", "/fr/checkout", "
 
 export default function SiteLayout({ children }) {
   const pathname = usePathname();
+  // Isolated phone viewport: no marketing chrome, cookies, auth UI or tracking.
+  if (pathname === '/invitation-preview') return children;
   
   // Hide header and footer on checkout, dashboard and invitation routes
   const hideHeaderFooter = FULLSCREEN.some((prefix) => pathname === prefix || pathname?.startsWith(`${prefix}/`));
