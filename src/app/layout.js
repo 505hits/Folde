@@ -1,5 +1,4 @@
 import { Inter, Zen_Old_Mincho } from "next/font/google";
-import Script from "next/script";
 import { headers } from "next/headers";
 import "./globals.css";
 import SiteLayout from "@/components/SiteLayout";
@@ -39,14 +38,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang={locale} className={`${inter.variable} ${zenOldMincho.variable}`}>
       <head>
-        {/* gtag.js itself is loaded by CookieConsent, only after the visitor accepts. */}
-        <Script id="google-analytics" strategy="beforeInteractive">
-          {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-gtag('js', new Date());
-gtag('config', 'G-G5CB9NQHZL');`}
-        </Script>
+        {/* Measurement scripts load only after an explicit preferences choice. */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationSchema, websiteSchema]) }}

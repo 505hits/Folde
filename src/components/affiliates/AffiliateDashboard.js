@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import styles from "./affiliates.module.css";
+import { passwordCopy, passwordMessage, MIN_PASSWORD_LENGTH } from '@/components/CheckoutAuth';
 import { supabase } from "@/lib/supabase";
 import { useDatabase } from "@/context/DatabaseContext";
 import { affiliateDashboardCopy } from "@/lib/affiliate-copy";
@@ -25,7 +26,7 @@ async function api(method = "GET", body) {
 
 export default function AffiliateDashboard({ locale = "en" }) {
   const t = affiliateDashboardCopy[locale] || affiliateDashboardCopy.en;
-  const { loginWithGoogle, loginWithMagicLink, logout } = useDatabase();
+  const { loginWithGoogle, signInOrCreate, logout } = useDatabase();
   const [user, setUser] = useState(undefined);
   const [state, setState] = useState({ loading: true, affiliate: null, referrals: [] });
   const [error, setError] = useState("");
@@ -63,7 +64,7 @@ export default function AffiliateDashboard({ locale = "en" }) {
           <Link href={pagePath(locale, "affiliates")} className={styles.textLink}>← {t.back}</Link>
         </div>
         {user === undefined || (user && state.loading) ? <p className={styles.muted}>{t.loading}</p>
-          : !user ? <SignIn t={t} returnPath={returnPath} loginWithGoogle={loginWithGoogle} loginWithMagicLink={loginWithMagicLink} />
+          : !user ? <SignIn locale={locale} t={t} returnPath={returnPath} loginWithGoogle={loginWithGoogle} signInOrCreate={signInOrCreate} />
           : !state.affiliate ? <JoinForm t={t} user={user} locale={locale} serverError={error} onJoined={(data) => setState({ loading: false, affiliate: data.affiliate, referrals: data.referrals || [] })} />
           : <Overview t={t} locale={locale} user={user} affiliate={state.affiliate} referrals={state.referrals} onSaved={(affiliate) => setState((current) => ({ ...current, affiliate }))} onSignOut={async () => { await logout(); setUser(null); setState({ loading: true, affiliate: null, referrals: [] }); }} />}
       </div>
@@ -71,16 +72,18 @@ export default function AffiliateDashboard({ locale = "en" }) {
   );
 }
 
-function SignIn({ t, returnPath, loginWithGoogle, loginWithMagicLink }) {
+function SignIn({ locale, t, returnPath, loginWithGoogle, signInOrCreate }) {
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const p = passwordCopy(locale);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const sendLink = async (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     setBusy(true); setStatus("");
-    const result = await loginWithMagicLink(email, returnPath);
+    const result = await signInOrCreate(email, password);
     setBusy(false);
-    setStatus(result.success ? t.linkSent : result.error || t.error);
+    setStatus(result.success ? '' : passwordMessage(result, locale));
   };
   return (
     <section className={styles.card}>
@@ -90,9 +93,10 @@ function SignIn({ t, returnPath, loginWithGoogle, loginWithMagicLink }) {
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
         {t.google}
       </button>
-      <form onSubmit={sendLink} className={styles.inlineForm}>
+      <form onSubmit={submit} className={styles.inlineForm}>
         <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.emailPlaceholder} autoComplete="email" className={styles.input} />
-        <button type="submit" disabled={busy} className="btn-primary">{t.sendLink}</button>
+        <label>{p.password}<input required type="password" autoComplete="current-password" minLength={MIN_PASSWORD_LENGTH} value={password} onChange={e => setPassword(e.target.value)} className={styles.input} /></label>
+        <button type="submit" disabled={busy} className="btn-primary">{busy ? '…' : p.continue}</button>
       </form>
       {status && <p className={styles.notice} role="status">{status}</p>}
     </section>

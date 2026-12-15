@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { persistPaidOrder } from '@/lib/paid-order';
+import { verifiedMetaPurchase } from '@/lib/meta-conversions.mjs';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -32,6 +33,8 @@ export async function POST(request) {
       customerEmail: session.customer_email,
       metadata: session.metadata,           // { name, partnerName, email, plan, theme }
       amountTotal: session.amount_total,    // en centimes
+      currency: session.currency,
+      metaPurchase: verifiedMetaPurchase(session),
     });
   } catch (error) {
     console.error('Stripe session verification error:', error);

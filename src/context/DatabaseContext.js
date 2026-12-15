@@ -81,8 +81,9 @@ export function DatabaseProvider({ children }) {
     try {
       const signIn = await supabase.auth.signInWithPassword({ email: address, password });
       if (signIn.data?.session) return { success: true };
-      const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      const signUp = await supabase.auth.signUp({ email: address, password, options: { emailRedirectTo: `${origin}/dashboard`, ...(metadata ? { data: metadata } : {}) } });
+      // Never resend confirmation mail when an existing account is unconfirmed.
+      if (signIn.error?.code === 'email_not_confirmed') return { success: false, code: 'confirm-email' };
+      const signUp = await supabase.auth.signUp({ email: address, password, ...(metadata ? { options: { data: metadata } } : {}) });
       if (signUp.data?.session) return { success: true, created: true };
       // Supabase answers an existing email with a user that has no identity.
       if (signUp.data?.user && !signUp.data.user.identities?.length) return { success: false, code: 'wrong-password' };
@@ -103,26 +104,6 @@ export function DatabaseProvider({ children }) {
         provider: 'google',
         options: {
           redirectTo: `${origin}${path}`
-        }
-      });
-      if (error) {
-        return { success: false, error: error.message };
-      }
-      return { success: true, data };
-    } catch (err) {
-      return { success: false, error: err.message };
-    }
-  };
-
-  const loginWithMagicLink = async (email, returnPath, metadata) => {
-    try {
-      const origin = typeof window !== 'undefined' ? window.location.origin : '';
-      const path = typeof returnPath === 'string' && returnPath.startsWith('/') && !returnPath.startsWith('//') ? returnPath : '/dashboard';
-      const { data, error } = await supabase.auth.signInWithOtp({
-        email: email ? email.trim() : '',
-        options: {
-          emailRedirectTo: `${origin}${path}`,
-          ...(metadata ? { data: metadata } : {})
         }
       });
       if (error) {
@@ -300,7 +281,7 @@ export function DatabaseProvider({ children }) {
   return (
     <DatabaseContext.Provider value={{
       // Auth
-      currentUser, users, register, login, signInOrCreate, loginWithGoogle, loginWithMagicLink, logout,
+      currentUser, users, register, login, signInOrCreate, loginWithGoogle, logout,
       // Orders
       orders, setOrders, createOrder, updateOrderStatus, saveOrderDetails, publishOrderDetails, fetchOrders, mediaUploads, setMediaUploads,
       // Guests

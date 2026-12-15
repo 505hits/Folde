@@ -1,5 +1,6 @@
 import { protectRequest } from '@/lib/request-security';
 import { readRefCookie } from '@/lib/affiliate.mjs';
+import { checkoutTrackingMetadata } from '@/lib/meta-conversions.mjs';
 import Stripe from 'stripe';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
@@ -45,6 +46,7 @@ export async function POST(request) {
       customer_email: user.email,
       client_reference_id: user.id,
       metadata: {
+        ...checkoutTrackingMetadata(request),
         name: name || '',
         partnerName: partnerName || '',
         email: user.email,
@@ -70,7 +72,7 @@ export async function POST(request) {
     if (embedded) {
       return NextResponse.json({ clientSecret: session.client_secret, sessionId: session.id, returnUrl: origin + localePrefix + '/success?session_id=' + session.id });
     }
-    return NextResponse.json({ url: session.url });
+    return NextResponse.json({ url: session.url, sessionId: session.id });
   } catch (error) {
     console.error('Stripe session creation error:', error);
     return NextResponse.json(

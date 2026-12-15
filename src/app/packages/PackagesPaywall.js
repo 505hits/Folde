@@ -200,7 +200,7 @@ export default function PackagesPaywall({ locale = "en" }) {
   useEffect(() => {
     track('view_item_list', { item_list_id: 'pricing', item_list_name: 'Pricing', items: [PLAN_ITEMS.standard, PLAN_ITEMS.expert] });
   }, []);
-  const trackCheckout = (checkoutType) => track('begin_checkout', { currency: CURRENCY, value: selectedPrice, checkout_type: checkoutType, items: [{ ...planItem(selected.checkoutId), price: selectedPrice }] });
+  const trackCheckout = (checkoutType, sessionId) => track('begin_checkout', { currency: CURRENCY, value: selectedPrice, checkout_type: checkoutType, event_id: `checkout_${sessionId}`, items: [{ ...planItem(selected.checkoutId), price: selectedPrice }] });
 
   const createCheckoutSession = async (embedded) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -251,7 +251,6 @@ export default function PackagesPaywall({ locale = "en" }) {
         window.location.replace(locale === "en" ? "/dashboard" : "/" + locale + "/dashboard");
         return;
       }
-      trackCheckout('embedded');
       setEmbeddedCheckout(null);
       setShowPaymentSheet(true);
       const result = await createCheckoutSession(true);
@@ -271,7 +270,7 @@ export default function PackagesPaywall({ locale = "en" }) {
     try {
       const result = await createCheckoutSession(false);
       if (!result.url) throw new Error("Unable to open Stripe Checkout.");
-      trackCheckout('hosted');
+      trackCheckout('hosted', result.sessionId);
       window.location.assign(result.url);
     } catch (error) {
       setPaymentError(error.message || "Unable to open Stripe Checkout.");

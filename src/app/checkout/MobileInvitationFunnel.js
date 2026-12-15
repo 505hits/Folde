@@ -195,6 +195,7 @@ export default function MobileInvitationFunnel({
   const validateAndContinue = async () => {
     setError("");
     if (screen === 1 && !previewDate) return setError(copy.errorDate);
+    if (screen === 1) track('start_customization');
     if (screen === 5) {
       if (!isEmail(account.email)) return setError(copy.errorEmail);
       if (!signedIn && !passwordStep) { setPasswordStep(true); return; }
@@ -320,11 +321,10 @@ export default function MobileInvitationFunnel({
                 <button type="button" className={styles.googleButton} onClick={google} disabled={submitting}><GoogleMark />{auth.google}</button>
                 <p aria-hidden="true" className={styles.authDivider}><span />{auth.or}<span /></p>
               </>}
-              <label><span>Email</span><input type="email" autoComplete="email" readOnly={passwordStep && !signedIn} value={account.email} onChange={(event) => setAccount((value) => ({ ...value, email: event.target.value }))} placeholder={copy.email} /></label>
+              <label><span>Email</span><input type="email" autoComplete="email" disabled={submitting} value={account.email} onChange={(event) => { setAccount((value) => ({ ...value, email: event.target.value })); setError(''); }} placeholder={copy.email} /></label>
               {passwordStep && !signedIn && <>
                 <label><span>{pw.password}</span><input type="password" autoFocus autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="•••••" /></label>
                 <small style={{ lineHeight: 1.45 }}>{pw.hint}</small>
-                <button type="button" onClick={() => { setPasswordStep(false); setPassword(""); setError(""); }} style={{ justifySelf: "start", padding: 0, border: 0, background: "none", color: "#8a5a35", fontWeight: 700, fontSize: ".82rem" }}>{pw.change}</button>
               </>}
             </>)}
             <small>◇ {copy.private}</small>
