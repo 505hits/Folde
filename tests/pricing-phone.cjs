@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
-const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3115';
+const base = process.env.TEST_BASE_URL || 'http://localhost:3115';
 const draft = { name: 'Alexandra', partnerName: 'Jean-Baptiste', selectedTheme: 'bordeaux', previewData: {
   language: 'fr', themeId: 'bordeaux', partner1: 'Alexandra', partner2: 'Jean-Baptiste', date: '2027-06-12', ceremonyVenue: 'Château de Chantilly',
   videos: { envelope: '/images/blog/destination-wedding.webp', hero: '/videos/hero/kissing-couple.mp4' },
@@ -14,7 +14,10 @@ const draft = { name: 'Alexandra', partnerName: 'Jean-Baptiste', selectedTheme: 
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext();
-    await context.addInitScript(value => localStorage.setItem('checkoutPreviewDraft', JSON.stringify(value)), draft);
+    await context.addInitScript(({ value, origin }) => {
+      if (window.location.origin !== origin) return;
+      localStorage.setItem('checkoutPreviewDraft', JSON.stringify(value));
+    }, { value: draft, origin: new URL(base).origin });
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.origin !== new URL(base).origin) return route.abort();
@@ -49,11 +52,16 @@ const draft = { name: 'Alexandra', partnerName: 'Jean-Baptiste', selectedTheme: 
       assert.ok(Math.abs(dimensions.height - dimensions.screenHeight) <= 2, JSON.stringify(dimensions));
       assert.ok(dimensions.overflow <= 1, 'Page must not overflow');
       assert.ok(Math.abs(dimensions.width / dimensions.height - 390 / 844) < 0.001);
+      const contained = await phone.evaluate(el => {
+        const phone = el.getBoundingClientRect(), section = el.closest('#invitation-preview').getBoundingClientRect();
+        return phone.left >= section.left && phone.right <= section.right;
+      });
+      assert.equal(contained, true, 'The complete device must fit inside the preview card');
       const opening = frame.locator('[class*=envelopeOverlay]');
       await opening.click();
       await opening.waitFor({ state: 'detached', timeout: 20000 });
       await frame.locator('[class*=heroNames]').filter({ hasText: /JEAN-BAPTISTE/i }).first().waitFor({ state: 'visible' });
-      assert.equal(await frame.getByRole('button', { name: /RSVP disponible après publication/ }).isDisabled(), true);
+      assert.equal(await frame.getByRole('button', { name: /RSVP.*publication/i }).isDisabled(), true);
       assert.equal(await frame.getByRole('banner').count(), 0);
       if (process.env.SCREENSHOT_DIR && [390, 1440].includes(width)) {
         fs.mkdirSync(process.env.SCREENSHOT_DIR, { recursive: true });
