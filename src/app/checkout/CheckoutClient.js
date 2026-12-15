@@ -500,11 +500,15 @@ function CheckoutContent({ locale = "en" }) {
     const saved = typeof window !== 'undefined' && localStorage.getItem('selectedTemplate');
     const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
     const requestedTemplate = params.get('template');
-    const initialTemplate = requestedTemplate || saved;
+    // A previous Signature visit must not remove customization from a fresh start.
+    const explicit = themes.some(t => t.id === requestedTemplate) ? requestedTemplate : null;
+    const savedClassic = themes.some(t => t.id === saved) && !INTROLESS_IDS.has(saved);
+    const initialTemplate = explicit || (savedClassic ? saved : 'bordeaux');
+    let restoreDesign = false;
     if (requestedTemplate) track('select_item', { item_list_id: 'collections', item_list_name: 'Collections', items: [{ item_id: requestedTemplate, item_name: requestedTemplate, item_category: 'design' }] });
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      const resumeToken = params.get('resume');
+      const resumeToken = explicit ? null : params.get('resume');
       if (resumeToken) {
         try {
           const normalized = resumeToken.replace(/-/g, '+').replace(/_/g, '/');
@@ -539,7 +543,8 @@ function CheckoutContent({ locale = "en" }) {
             partnerName: draft.partnerName || prev.partnerName,
             email: draft.email || prev.email,
           }));
-          if (themes.some(t => t.id === draft.selectedTheme)) setSelectedTheme(draft.selectedTheme);
+          restoreDesign = draft.selectedTheme === initialTemplate || (!explicit && params.has('continue'));
+          if (restoreDesign && themes.some(t => t.id === draft.selectedTheme)) setSelectedTheme(draft.selectedTheme);
           if (ORDERED_ENVELOPE_OPTIONS.some(option => option.id === draft.selectedEnvelope)) setSelectedEnvelope(draft.selectedEnvelope);
           if (HERO_VIDEO_OPTIONS.some(option => option.id === draft.selectedHeroVideo)) setSelectedHeroVideo(draft.selectedHeroVideo);
           if (draft.previewDate) setPreviewDate(draft.previewDate);
@@ -562,7 +567,7 @@ function CheckoutContent({ locale = "en" }) {
       }
       // A design explicitly chosen from the landing page always wins over an
       // older preview draft, while the couple's previously entered details stay intact.
-      if (initialTemplate && themes.some(theme => theme.id === initialTemplate)) {
+      if (!restoreDesign && themes.some(theme => theme.id === initialTemplate)) {
         setSelectedTheme(initialTemplate);
         localStorage.setItem('selectedTemplate', initialTemplate);
         const preset = TEMPLATE_PRESETS[initialTemplate];
@@ -696,20 +701,31 @@ function CheckoutContent({ locale = "en" }) {
   const handleNextStep = async () => {
     setAuthError('');
     if (step === 1) {
-      if (!selectedEnvelope) {
+      if (!INTROLESS_IDS.has(selectedTheme) && !selectedEnvelope) {
         setAuthError('Please select an envelope animation to continue.');
         return;
       }
-      if (!selectedHeroVideo) {
+      if (!INTROLESS_IDS.has(selectedTheme) && !selectedHeroVideo) {
         setAuthError('Please select a hero theme video to continue.');
         return;
       }
-      if (!account.name || !account.partnerName) {
+      if (!account.name.trim() || !account.partnerName.trim()) {
         setAuthError('Please enter both names to continue.');
         return;
       }
-      setDesktopPreviewStage('building');
       track('start_customization');
+      if (currentUser) {
+        setDesktopSaving(true);
+        try { await completeMobileFunnel(currentUser.email); }
+        catch (error) { setAuthError(error.message); }
+        finally { setDesktopSaving(false); }
+        return;
+      }
+      if (INTROLESS_IDS.has(selectedTheme)) {
+        setDesktopPreviewStage('email');
+        return;
+      }
+      setDesktopPreviewStage('building');
       window.setTimeout(() => setDesktopPreviewStage('email'), 3200);
       return;
     }
@@ -1044,6 +1060,7 @@ function CheckoutContent({ locale = "en" }) {
   const completeMobileFunnel = async (email, password) => {
     let {data:{session}}=await supabase.auth.getSession();
     if(!session){
+      if (!password) throw new Error(locale === 'fr' ? 'Session expirée. Reconnectez-vous.' : locale === 'es' ? 'Sesión caducada. Vuelve a iniciar sesión.' : 'Session expired. Please sign in again.');
       saveFunnelDraft();
       const result = await signInOrCreate(email, password, { name: account.name || '', partner_name: account.partnerName || '' });
       if(!result.success) throw new Error(passwordMessage(result, locale));
@@ -1052,7 +1069,7 @@ function CheckoutContent({ locale = "en" }) {
     }
     if(await hasPaidAccess(session)){router.replace(localizedRoute('/dashboard'));return;}
     email=session.user.email;
-    const finalAccount = { ...account, email };
+    const finalAccount = { ...account, name: account.name.trim(), partnerName: account.partnerName.trim(), email };
     const draft = {
       name: finalAccount.name,
       partnerName: finalAccount.partnerName,
@@ -1108,6 +1125,11 @@ function CheckoutContent({ locale = "en" }) {
       console.warn('Preview could not be saved.', error);
       throw error;
     }
+    // Back from pricing should restore this design, including after Google OAuth.
+    const backUrl = new URL(window.location.href);
+    for (const key of ['partner1', 'partner2', 'continue', 'resume']) backUrl.searchParams.delete(key);
+    backUrl.searchParams.set('template', selectedTheme);
+    window.history.replaceState(window.history.state, '', backUrl);
     track('generate_lead', { lead_source: 'invitation_preview', design: selectedTheme || '', device: isMobileViewport ? 'mobile' : 'desktop' });
 
     router.push(locale === 'en' ? '/packages' : `/${locale}/packages`);
@@ -1188,7 +1210,7 @@ function CheckoutContent({ locale = "en" }) {
     );
   }
 
-  if (!isMobileViewport && step === 1 && desktopPreviewStage !== 'editing') {
+  if (!isMobileViewport && step === 1 && (!currentUser || desktopSaving) && desktopPreviewStage !== 'editing') {
     const emailCopy = locale === 'fr'
       ? { title: 'Votre aperçu est prêt', text: 'Indiquez votre e-mail pour enregistrer vos choix et retrouver votre invitation à tout moment.', button: 'ENREGISTRER ET VOIR LES FORMULES' }
       : locale === 'es'
@@ -1755,13 +1777,14 @@ function CheckoutContent({ locale = "en" }) {
                     <label style={{ ...labelStyle, marginBottom: '0.4rem' }}>Wedding date <span style={{ fontWeight: 400, opacity: 0.5, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
                     <input
                       type="date"
-                      value={previewDate}
+                      value={previewDate === 'TBD' ? '' : previewDate}
                       onChange={e => setPreviewDate(e.target.value)}
                       onFocus={e => e.target.classList.add('preview-input-active')}
                       onBlur={e => e.target.classList.remove('preview-input-active')}
                       style={{ ...inputStyle, transition: 'border-color 0.3s, box-shadow 0.3s' }}
                     />
                   </div>
+                  {!INTROLESS_IDS.has(selectedTheme) && <>
                   <div>
                     <label style={{ ...labelStyle, marginBottom: '0.4rem' }}>Venue <span style={{ fontWeight: 400, opacity: 0.5, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
                     <input
@@ -1796,6 +1819,7 @@ function CheckoutContent({ locale = "en" }) {
                       style={{ ...inputStyle, transition: 'border-color 0.3s, box-shadow 0.3s', resize: 'vertical' }}
                     />
                   </div>
+                  </>}
                 </div>
 
                 {/* Important Notice Banner (Moved to the end of input fields) */}
@@ -2238,7 +2262,7 @@ function CheckoutContent({ locale = "en" }) {
           <div className="checkout-bottom-bar-inner">
             <div style={{ display: 'flex', gap: '0.5rem', width: '100%', maxWidth: '600px' }}>
               <button onClick={handleBack} className="checkout-back-btn" aria-label="Back">←</button>
-              <button onClick={handleNextStep} className="checkout-main-btn" disabled={paymentProcessing}>
+              <button onClick={handleNextStep} className="checkout-main-btn" disabled={paymentProcessing || desktopSaving}>
                 <span className="checkout-btn-text">{step === 1 ? 'CONTINUE TO PACKAGES →' : step === 2 ? 'CONTINUE TO PAYMENT →' : (paymentProcessing ? 'PROCESSING...' : 'PAY & START')}</span>
                 {step !== 1 && <div className="checkout-btn-price">
                   {originalTotal > total && (

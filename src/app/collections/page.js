@@ -46,14 +46,15 @@ const classicTemplates = [
   { id: 'excellence', name: 'Excellence', tag: 'ELEGANT', desc: 'Architectural florals with champagne refinement.', video: '/videos/sage.mp4', envelope: '/videos/sage.mp4', partner1: 'Cristina', partner2: 'Josh', date: 'NOV 21, 2026', popular: true, isNew: true },
 ];
 
-// Illustrated signature designs lead the catalogue.
+// Lead with customizable designs and keep Signature available in its own filter.
 const templates = [
   ...SIGNATURE_TEMPLATES.map((tpl) => ({ ...tpl, desc: tpl.desc.en, video: tpl.hero, isImage: /\.(png|jpe?g|webp)$/i.test(tpl.hero) })),
   ...classicTemplates,
 ];
 
-const FEATURED_TEMPLATE_IDS = [...SIGNATURE_TEMPLATES.map((tpl) => tpl.id), 'rosas', 'atelierindigo', 'orange', 'editorial', 'excellence', 'cisnes', 'bloom', 'romanticgarden', 'pressedlovecomo', 'tropical', 'softscratch'];
+const FEATURED_TEMPLATE_IDS = ['rosas', 'atelierindigo', 'orange', 'editorial', 'excellence', 'cisnes', 'bloom', 'romanticgarden', 'pressedlovecomo', 'tropical', 'softscratch'];
 const orderedTemplates = [...templates].sort((a, b) => {
+  if (Boolean(a.signature) !== Boolean(b.signature)) return a.signature ? 1 : -1;
   const aIndex = FEATURED_TEMPLATE_IDS.indexOf(a.id);
   const bIndex = FEATURED_TEMPLATE_IDS.indexOf(b.id);
   return (aIndex === -1 ? FEATURED_TEMPLATE_IDS.length : aIndex) - (bIndex === -1 ? FEATURED_TEMPLATE_IDS.length : bIndex);
