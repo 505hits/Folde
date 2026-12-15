@@ -11,9 +11,9 @@ import { track } from "@/lib/analytics";
 import { InstagramIcon, TikTokIcon } from "@/components/SocialVideos";
 
 const AUTH = {
-  en: { google: "Continue with Google", or: "or get a sign-in link by email", link: "Email me a sign-in link", sent: "Check your inbox: we sent a sign-in link to", hint: "Open it to continue. Your choices are saved in the link.", googleError: "Google sign-in could not start. Please use your email instead.", linkError: "We could not send the link. Please check your email address and try again." },
-  fr: { google: "Continuer avec Google", or: "ou recevez un lien de connexion par e-mail", link: "Recevoir mon lien de connexion", sent: "Vérifiez votre boîte mail : nous avons envoyé un lien de connexion à", hint: "Ouvrez-le pour continuer. Vos choix sont enregistrés dans le lien.", googleError: "La connexion Google n’a pas pu démarrer. Utilisez votre e-mail.", linkError: "Nous n’avons pas pu envoyer le lien. Vérifiez votre adresse e-mail et réessayez." },
-  es: { google: "Continuar con Google", or: "o recibid un enlace de acceso por correo", link: "Recibir mi enlace de acceso", sent: "Revisad vuestro correo: hemos enviado un enlace de acceso a", hint: "Abridlo para continuar. Vuestras elecciones van guardadas en el enlace.", googleError: "No se pudo iniciar sesión con Google. Usad vuestro correo.", linkError: "No hemos podido enviar el enlace. Revisad el correo e intentadlo de nuevo." },
+  en: { google: "Continue with Google", or: "or use your email", googleError: "Google sign-in could not start. Please use your email instead." },
+  fr: { google: "Continuer avec Google", or: "ou avec votre e-mail", googleError: "La connexion Google n’a pas pu démarrer. Utilisez votre e-mail." },
+  es: { google: "Continuar con Google", or: "o con vuestro correo", googleError: "No se pudo iniciar sesión con Google. Usad vuestro correo." },
 };
 
 const COPY = {
@@ -57,7 +57,7 @@ const COPY = {
     dateTitle: "Quelle est la date de votre mariage ?",
     dateText: "Une date provisoire suffit — vous pourrez la modifier plus tard.",
     dateLater: "Nous hésitons encore",
-    envelopeTitle: "Choisissez le moment d’ouverture",
+    envelopeTitle: "Choisissez votre enveloppe",
     envelopeText: "Faites glisser les enveloppes. Chaque choix reste modifiable.",
     heroTitle: "Choisissez la couverture de l’invitation",
     heroText: "Faites défiler les designs et choisissez l’univers qui vous ressemble.",
@@ -136,7 +136,6 @@ export default function MobileInvitationFunnel({
   onComplete,
   onGoogle,
   signedIn = false,
-  linkSentTo = "",
   skipDesign = false,
 }) {
   const copy = COPY[locale] || COPY.en;
@@ -146,19 +145,22 @@ export default function MobileInvitationFunnel({
     setSubmitting(true);
     try { await onGoogle(); } catch { setError(auth.googleError); setSubmitting(false); }
   };
-  const [screen, setScreen] = useState(1);
+  const [requestedScreen, setScreen] = useState(1);
   // Email first, then the password (sign in, or account created on the spot).
   const [password, setPassword] = useState("");
   const [passwordStep, setPasswordStep] = useState(false);
   const pw = passwordCopy(locale);
   // Designs with their own opening have no envelope or cover to choose.
-  const visibleScreens = skipDesign ? [1, 4, 5] : [1, 2, 3, 4, 5];
+  const designScreens = skipDesign ? [1] : [1, 2, 3, 4];
+  const lastDesign = designScreens.at(-1);
+  const visibleScreens = signedIn ? designScreens : [...designScreens, 5];
+  const screen = visibleScreens.includes(requestedScreen) ? requestedScreen : lastDesign;
   const position = Math.max(1, visibleScreens.indexOf(screen) + 1);
   const nextScreen = (current) => visibleScreens[Math.min(visibleScreens.length - 1, visibleScreens.indexOf(current) + 1)] ?? current + 1;
   const previousScreen = (current) => visibleScreens[Math.max(0, visibleScreens.indexOf(current) - 1)] ?? current - 1;
   // GA4: one event per screen reached, named so the funnel reads in Explorations.
   useEffect(() => {
-    const names = { 1: "names", 2: "envelope", 3: "cover", 4: "details", 5: "account" };
+    const names = { 1: "names_date", 2: "envelope", 3: "cover", 4: "details", 5: "account" };
     track("funnel_step", { funnel: "create_invitation", device: "mobile", step_name: names[screen] || `screen_${screen}`, step_number: position, skip_design: skipDesign });
   }, [screen]); // eslint-disable-line react-hooks/exhaustive-deps
   const [error, setError] = useState("");
@@ -194,15 +196,16 @@ export default function MobileInvitationFunnel({
 
   const validateAndContinue = async () => {
     setError("");
+    if (screen === 1 && (!account.name.trim() || !account.partnerName.trim())) return setError(copy.errorNames);
     if (screen === 1 && !previewDate) return setError(copy.errorDate);
     if (screen === 1) track('start_customization');
-    if (screen === 5) {
-      if (!isEmail(account.email)) return setError(copy.errorEmail);
+    if (screen === 5 || (signedIn && screen === lastDesign)) {
+      if (!signedIn && !isEmail(account.email)) return setError(copy.errorEmail);
       if (!signedIn && !passwordStep) { setPasswordStep(true); return; }
       if (!signedIn && password.length < MIN_PASSWORD_LENGTH) return setError(pw.short);
       setSubmitting(true);
       try {
-        await onComplete(account.email.trim(), password);
+        await onComplete(account.email.trim(), signedIn ? undefined : password);
       } catch (saveError) {
         console.warn("Preview save failed.", saveError);
         setError(signedIn ? copy.saveError : (saveError?.message || pw.short));
@@ -211,12 +214,8 @@ export default function MobileInvitationFunnel({
       }
       return;
     }
-    if (screen === 2) {
-      setScreen(3);
-      return;
-    }
-    if (screen === 4) {
-      setBuilding(true);
+    if (screen === lastDesign) {
+      setBuilding(!skipDesign);
       setScreen(5);
       return;
     }
@@ -257,7 +256,17 @@ export default function MobileInvitationFunnel({
 
         {screen === 1 && (
           <div className={styles.dateCard}>
-            <input type="date" value={previewDate === "TBD" ? "" : previewDate} onChange={(event) => setPreviewDate(event.target.value)} min={new Date().toISOString().split("T")[0]} />
+            <div className={styles.fields} style={{ width: '100%', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+              {[['name', copy.first], ['partnerName', copy.second]].map(([field, label]) => (
+                <label key={field} style={{ minWidth: 0, gridTemplateRows: '1fr auto' }}>
+                  <span>{label}</span>
+                  <input name={field} autoComplete="off" value={account[field]} required
+                    style={{ minWidth: 0, paddingInline: '.35rem' }}
+                    onChange={event => { setAccount({ ...account, [field]: event.target.value }); setError(''); }} />
+                </label>
+              ))}
+            </div>
+            <input aria-label={copy.dateTitle} type="date" value={previewDate === "TBD" ? "" : previewDate} onChange={(event) => setPreviewDate(event.target.value)} min={new Date().toISOString().split("T")[0]} />
             <button
               type="button"
               onClick={() => setPreviewDate("TBD")}
@@ -265,7 +274,6 @@ export default function MobileInvitationFunnel({
             >
               {previewDate === "TBD" ? "✓ " : ""}{copy.dateLater}
             </button>
-            <small>{account.name || "You"} &amp; {account.partnerName || "your partner"}</small>
           </div>
         )}
 
@@ -314,9 +322,6 @@ export default function MobileInvitationFunnel({
           <div className={styles.emailCard}>
             <div className={styles.readyMark}>✓</div>
             <div><strong>{copy.emailTitle}</strong><span>{copy.emailText}</span></div>
-            {linkSentTo && !signedIn ? (
-              <p role="status" className={styles.linkSent}><strong>✉ {auth.sent} {linkSentTo}</strong><span>{auth.hint}</span></p>
-            ) : (<>
               {!signedIn && onGoogle && <>
                 <button type="button" className={styles.googleButton} onClick={google} disabled={submitting}><GoogleMark />{auth.google}</button>
                 <p aria-hidden="true" className={styles.authDivider}><span />{auth.or}<span /></p>
@@ -326,18 +331,17 @@ export default function MobileInvitationFunnel({
                 <label><span>{pw.password}</span><input type="password" autoFocus autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="•••••" /></label>
                 <small style={{ lineHeight: 1.45 }}>{pw.hint}</small>
               </>}
-            </>)}
             <small>◇ {copy.private}</small>
           </div>
         )}
       </section>
 
-      {!building && <footer className={`${styles.footer} ${(screen === 2 || screen === 3) ? layoutStyles.galleryFooter : ""}`}>
+      {(!building || screen !== 5) && <footer className={`${styles.footer} ${(screen === 2 || screen === 3) ? layoutStyles.galleryFooter : ""}`}>
         {error && <p role="alert">{error}</p>}
         <div className={phoneStyles.footerInner}>
           <div className={phoneStyles.socialProof}><strong aria-hidden="true"><TikTokIcon /><InstagramIcon /></strong><span>{copy.proof}</span></div>
           <button type="button" onClick={validateAndContinue} disabled={submitting}>
-            {submitting ? "…" : screen === 5 ? (signedIn || passwordStep ? copy.pricing : copy.continue) : copy.continue}<span aria-hidden="true">→</span>
+            {submitting ? "…" : (signedIn && screen === lastDesign) || (screen === 5 && passwordStep) ? copy.pricing : copy.continue}<span aria-hidden="true">→</span>
           </button>
         </div>
       </footer>}
