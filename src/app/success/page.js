@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useDatabase } from "@/context/DatabaseContext";
 import { supabase } from '@/lib/supabase';
 import { CURRENCY, planItem, trackOnce } from '@/lib/analytics';
+import { trackMetaPurchase } from '@/lib/meta-tracking.mjs';
 
 const COPY = {
   en: {
@@ -101,6 +102,7 @@ function SuccessContent({ locale }) {
           currency: String(session.currency || CURRENCY).toUpperCase(),
           items: [{ ...item, price: Number.isFinite(price) ? price : item.price, quantity: 1 }],
         });
+        trackMetaPurchase(session.metaPurchase);
         setOrderData({ name, partnerName, plan, planId, email, slug: orderSlug });
         setStatus('success');
 

@@ -237,8 +237,8 @@ function DashboardContent({ locale = "en" }) {
       setAuthSuccessMsg('');
       setIsSubmitting(true);
 
+      if (!/^\S+@\S+\.\S+$/.test(loginForm.email || '')) { setLoginError('Please enter a valid email address.'); setIsSubmitting(false); return; }
       if (!passwordStep) {
-        if (!/^\S+@\S+\.\S+$/.test(loginForm.email || '')) { setLoginError('Please enter your email address.'); setIsSubmitting(false); return; }
         setPasswordStep(true);
         setIsSubmitting(false);
         return;
@@ -406,16 +406,16 @@ function DashboardContent({ locale = "en" }) {
                 required
                 placeholder="you@example.com"
                 autoComplete="email"
-                readOnly={passwordStep}
+                disabled={isSubmitting}
                 value={loginForm.email}
-                onChange={e => setLoginForm({ ...loginForm, email: e.target.value })}
+                onChange={e => { setLoginForm({ ...loginForm, email: e.target.value }); setLoginError(''); setAuthSuccessMsg(''); }}
                 style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #e0dcd7', fontSize: '0.9rem', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
               />
             </div>
 
             {passwordStep && (
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#444', marginBottom: '0.35rem' }}>Password</label><button type="button" onClick={() => { setPasswordStep(false); setLoginError(''); }} style={{ background: 'none', border: 'none', padding: 0, color: '#b08968', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Change email</button></div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#444', marginBottom: '0.35rem' }}>Password</label></div>
               <input
                 type="password"
                 required

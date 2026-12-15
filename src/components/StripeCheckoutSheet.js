@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
+import { trackOnce, planItem } from '@/lib/analytics';
 import styles from "./stripe-checkout-sheet.module.css";
 
 const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
@@ -116,7 +117,11 @@ export default function StripeCheckoutSheet({
           paymentMethods: { applePay: 'always', googlePay: 'always', link: 'auto' },
           layout: { maxColumns: 2, maxRows: 2, overflow: 'never' },
         });
-        paymentElement.on('ready', () => { if (alive) setPaymentReady(true); });
+        paymentElement.on('ready', () => {
+          if (!alive) return;
+          setPaymentReady(true);
+          trackOnce(`checkout-${sessionId}`, 'begin_checkout', { currency: 'USD', value: Number(amount), checkout_type: 'embedded', event_id: `checkout_${sessionId}`, items: [planItem(planName)] });
+        });
         paymentElement.on('loaderror', () => { if (alive) setError(t.stripeError); });
         expressElement.on('ready', event => { if (alive) setWalletsAvailable(Boolean(event.availablePaymentMethods && Object.values(event.availablePaymentMethods).some(Boolean))); });
         expressElement.on('cancel', () => { busyRef.current = false; if (alive) setBusy(false); });
@@ -145,7 +150,7 @@ export default function StripeCheckoutSheet({
     };
     mount();
     return () => { alive = false; confirmRef.current = null; paymentElement?.destroy(); expressElement?.destroy(); };
-  }, [clientSecret, sessionId, returnUrl, t.stripeError, t.paymentFailed]);
+  }, [clientSecret, sessionId, returnUrl, t.stripeError, t.paymentFailed, amount, planName]);
 
   return (
     <div

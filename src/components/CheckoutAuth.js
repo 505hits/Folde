@@ -16,7 +16,7 @@ export const PASSWORD_COPY = {
   es: { email: 'Correo', password: 'Contraseña', hint: '¿Nuevos? Elegid una contraseña (5 caracteres o más): la cuenta se crea al instante.', continue: 'Continuar', change: 'Cambiar el correo', short: 'La contraseña necesita al menos 5 caracteres.', wrong: 'Este correo ya tiene una cuenta y la contraseña no coincide. Intentadlo de nuevo o continuad con Google.', confirm: 'La cuenta está creada. Confirmadla desde el correo que acabamos de enviar y volved aquí.', invalidEmail: 'Introducid un correo válido.' },
 };
 export const passwordCopy = (locale) => PASSWORD_COPY[locale] || PASSWORD_COPY.en;
-export const isEmail = (value) => /^\S+@\S+\.\S+$/.test(value || '');
+export const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
 export function passwordMessage(result, locale) {
   const p = passwordCopy(locale);
   if (result?.code === 'short') return p.short;
@@ -64,8 +64,8 @@ export default function CheckoutAuth({ locale, onClose, onReady, initialEmail = 
     event.preventDefault();
     if (busy) return;
     setMessage('');
+    if (!isEmail(email)) return setMessage(p.invalidEmail);
     if (!passwordStep) {
-      if (!isEmail(email)) return setMessage(p.invalidEmail);
       return setPasswordStep(true);
     }
     setBusy(true);
@@ -83,11 +83,10 @@ export default function CheckoutAuth({ locale, onClose, onReady, initialEmail = 
         <button autoFocus type="button" disabled={busy} onClick={google} style={{ ...field, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, background: '#fff', fontWeight: 700 }}><GoogleMark />{t.google}</button>
         <p style={{ textAlign: 'center', color: '#806f62' }}>{t.or}</p>
         <form onSubmit={submit} style={{ display: 'grid', gap: 14, margin: '16px 0' }}>
-          <label>{p.email}<input required type="email" autoComplete="email" readOnly={passwordStep} value={email} onChange={e => setEmail(e.target.value)} style={field} /></label>
+          <label>{p.email}<input required type="email" autoComplete="email" disabled={busy} value={email} onChange={e => { setEmail(e.target.value); setMessage(''); }} style={field} /></label>
           {passwordStep && <>
             <label>{p.password}<input autoFocus required type="password" autoComplete="current-password" minLength={MIN_PASSWORD_LENGTH} value={password} onChange={e => setPassword(e.target.value)} style={field} /></label>
             <small style={{ color: '#806f62', lineHeight: 1.5 }}>{p.hint}</small>
-            <button type="button" onClick={() => { setPasswordStep(false); setPassword(''); setMessage(''); }} style={{ justifySelf: 'start', background: 'none', border: 0, padding: 0, color: '#8a5a35', fontWeight: 600, cursor: 'pointer', font: 'inherit' }}>{p.change}</button>
           </>}
           <button disabled={busy} style={{ ...field, background: '#4b2d1c', color: '#fff', fontWeight: 700 }}>{busy ? '…' : p.continue} →</button>
         </form>

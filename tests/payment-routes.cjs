@@ -2,11 +2,13 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const { checkoutTrackingMetadata, verifiedMetaPurchase } = require('../src/lib/meta-conversions.mjs');
 
 function route(name, { user = null, authError = null, metadata = {}, customerEmail = '' } = {}) {
   const calls = [];
   const checkout = { id: 'cs_mock', url: 'https://checkout.stripe.com/mock', client_secret: 'cs_mock_secret', payment_status: 'paid', customer_email: customerEmail, metadata, amount_total: 4990 };
   const context = {
+    checkoutTrackingMetadata, verifiedMetaPurchase,
     protectRequest: async () => null,
     process: { env: {} }, console, URL,
     Stripe: class { constructor() { this.checkout = { sessions: {

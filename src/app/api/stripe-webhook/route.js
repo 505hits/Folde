@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import { NextResponse } from 'next/server';
 import { database } from '@/lib/server-database';
 import { recordAffiliateSale } from '@/lib/affiliate-sale';
+import { sendMetaPurchase } from '@/lib/meta-conversions.mjs';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_missing');
 
@@ -22,6 +23,7 @@ export async function POST(request) {
   try {
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
       await recordAffiliateSale(event.data.object);
+      await sendMetaPurchase(event.data.object, event.created);
     } else if (event.type === 'charge.refunded') {
       const charge = event.data.object;
       const intent = typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent?.id;

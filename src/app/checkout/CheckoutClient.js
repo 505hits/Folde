@@ -372,7 +372,6 @@ function CheckoutContent({ locale = "en" }) {
   const [step, setStep] = useState(1);
   const [resumeFunnel,setResumeFunnel] = useState(false);
   const [resuming,setResuming] = useState(false);
-  const [magicLinkSentTo,setMagicLinkSentTo] = useState('');
   useEffect(()=>{let active=true; const check=async()=>{const {data:{session}}=await supabase.auth.getSession();if(session && await hasPaidAccess(session) && active)router.replace(locale==='en'?'/dashboard':`/${locale}/dashboard`);};check().catch(()=>{});const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{setTimeout(()=>check().catch(()=>{}),0);});return()=>{active=false;subscription.unsubscribe();};},[locale,router]);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [desktopPreviewStage, setDesktopPreviewStage] = useState('editing');
@@ -710,6 +709,7 @@ function CheckoutContent({ locale = "en" }) {
         return;
       }
       setDesktopPreviewStage('building');
+      track('start_customization');
       window.setTimeout(() => setDesktopPreviewStage('email'), 3200);
       return;
     }
@@ -790,6 +790,7 @@ function CheckoutContent({ locale = "en" }) {
       const data = await response.json();
 
       if (data.url) {
+        track('begin_checkout', { currency: 'USD', value: total, event_id: `checkout_${data.sessionId}` });
         // Redirect to Stripe Checkout
         window.location.href = data.url;
       } else {
@@ -982,7 +983,7 @@ function CheckoutContent({ locale = "en" }) {
     }));
   };
 
-  // Sign-in in the funnel is Google or an emailed link, never a password. Both
+  // Google sign-in returns to the saved funnel. Email uses a password. OAuth
   // come back to /checkout?resume=…&continue=1, which restores the couple's
   // choices (even in a new tab or on another device) and resumes the funnel.
   const funnelReturnPath = (email = '') => {
@@ -1011,18 +1012,6 @@ function CheckoutContent({ locale = "en" }) {
     try { sessionStorage.setItem(FUNNEL_RESUME_KEY, '1'); } catch {}
     const result = await loginWithGoogle(funnelReturnPath());
     if (!result.success) throw new Error('Google sign-in could not start.');
-  };
-  const sendFunnelLink = async (email) => {
-    saveFunnelDraft();
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: window.location.origin + funnelReturnPath(email),
-        data: { name: account.name || '', partner_name: account.partnerName || '' },
-      },
-    });
-    if (error) throw error;
-    setMagicLinkSentTo(email);
   };
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -1189,7 +1178,6 @@ function CheckoutContent({ locale = "en" }) {
         onComplete={completeMobileFunnel}
         onGoogle={continueWithGoogle}
         signedIn={Boolean(currentUser)}
-        linkSentTo={magicLinkSentTo}
         skipDesign={INTROLESS_IDS.has(selectedTheme)}
       />
     );
@@ -1231,25 +1219,19 @@ function CheckoutContent({ locale = "en" }) {
             <h1 style={{ margin: '0 0 .75rem', fontFamily: 'var(--font-heading)', fontSize: 'clamp(2.2rem,5vw,3.4rem)', fontWeight: 400 }}>{emailCopy.title}</h1>
             <p style={{ margin: '0 auto 1.7rem', maxWidth: 430, color: '#806f62', lineHeight: 1.6 }}>{emailCopy.text}</p>
             <InvitationDetails locale={locale} venue={previewVenue} setVenue={setPreviewVenue} details={invitationDetails} setDetails={setInvitationDetails} weddingDate={previewDate} />
-            {magicLinkSentTo && !currentUser ? (
-              <div role="status" style={{ padding: '1.2rem', borderRadius: 18, background: '#f4efe7', color: '#3d2b1f', lineHeight: 1.55 }}>
-                <strong style={{ display: 'block', marginBottom: '.35rem' }}>✉ {authCopy.sent} {magicLinkSentTo}</strong>
-                <span style={{ color: '#806f62', fontSize: '.9rem' }}>{authCopy.sentHint}</span>
-              </div>
-            ) : (<>
+            <>
             {!currentUser && <>
               <button type="button" onClick={desktopGoogle} disabled={desktopSaving} style={{ width: '100%', minHeight: 58, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, border: '1px solid #d9cbbb', borderRadius: 999, color: '#1a1a1a', background: '#fff', fontWeight: 700, fontSize: '1rem', cursor: 'pointer' }}><GoogleMark />{authCopy.google}</button>
               <p aria-hidden="true" style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '1.1rem 0', color: '#8a7867', fontSize: '.8rem' }}><span style={{ flex: 1, height: 1, background: '#e3d6c8' }} />{authCopy.or}<span style={{ flex: 1, height: 1, background: '#e3d6c8' }} /></p>
             </>}
-            <input type="email" autoFocus autoComplete="email" readOnly={desktopPasswordStep && !currentUser} value={account.email || ''} onChange={(event) => setAccount((value) => ({ ...value, email: event.target.value }))} placeholder="you@example.com" style={{ ...inputStyle, height: 62, marginBottom: '1rem' }} />
+            <input type="email" autoFocus autoComplete="email" disabled={desktopSaving} value={account.email || ''} onChange={(event) => { setAccount((value) => ({ ...value, email: event.target.value })); setAuthError(''); }} placeholder="you@example.com" style={{ ...inputStyle, height: 62, marginBottom: '1rem' }} />
             {desktopPasswordStep && !currentUser && <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
               <input type="password" autoFocus autoComplete="current-password" value={desktopPassword} onChange={(event) => setDesktopPassword(event.target.value)} placeholder={passwordCopy(locale).password} aria-label={passwordCopy(locale).password} style={{ ...inputStyle, height: 62 }} />
               <small style={{ display: 'block', marginTop: '.5rem', color: '#806f62', lineHeight: 1.5 }}>{passwordCopy(locale).hint}</small>
-              <button type="button" onClick={() => { setDesktopPasswordStep(false); setDesktopPassword(''); setAuthError(''); }} style={{ marginTop: '.4rem', padding: 0, border: 0, background: 'none', color: '#8a5a35', fontWeight: 700, cursor: 'pointer', font: 'inherit', fontSize: '.85rem' }}>{passwordCopy(locale).change}</button>
             </div>}
             {authError && <p role="alert" style={{ color: '#a33b32', margin: '0 0 .75rem', fontSize: '.84rem' }}>{authError}</p>}
             <button type="submit" disabled={desktopSaving} style={{ width: '100%', minHeight: 58, border: 0, borderRadius: 999, color: '#fffaf3', background: 'linear-gradient(110deg,#3c2519,#704626)', fontWeight: 800, cursor: 'pointer' }}>{desktopSaving ? '…' : currentUser || desktopPasswordStep ? emailCopy.button : passwordCopy(locale).continue.toUpperCase()} →</button>
-            </>)}
+            </>
             <small style={{ display: 'block', marginTop: '.9rem', color: '#8b796b' }}>Private, secure and editable at any time.</small>
           </form>
         )}
