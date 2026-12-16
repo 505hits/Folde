@@ -5,9 +5,18 @@ const origin = 'http://localhost:3115';
 (async () => {
   const browser = await chromium.launch();
   try {
-    for (const [width, fixed, signed] of [[390,false,true],[390,true,false],[320,true,true],[390,false,false],[1280,true,true],[1280,false,true],[1280,true,false]]) {
-      const page = await browser.newPage({ viewport: { width, height: 850 }, isMobile: width < 768 });
+    for (const [width, fixed, signed] of [[320,false,false],[390,false,true],[390,true,false],[320,true,true],[390,false,false],[1280,true,true],[1280,false,true],[1280,true,false],[1280,false,false]]) {
+      const page = await browser.newPage({ viewport: { width, height: width === 320 ? 568 : 850 }, isMobile: width < 768 });
       page.setDefaultTimeout(20000);
+      const stable = async () => {
+        assert.deepEqual(await page.evaluate(() => [
+          visualViewport.scale, document.documentElement.scrollWidth > innerWidth,
+          document.activeElement.tagName === 'INPUT'
+        ]), [1, false, false]);
+      };
+      const checkInput = async input => {
+        assert(await input.evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16 && el.getBoundingClientRect().right <= innerWidth));
+      };
       let draft;
       await page.route('**/*', route => {
         const request = route.request(), url = new URL(request.url());
@@ -47,7 +56,10 @@ const origin = 'http://localhost:3115';
           assert.equal(await choice.getAttribute('aria-pressed'), 'true');
           await next();
         }
-        await page.getByPlaceholder('Venue name, city or full address').waitFor();
+        const venue = page.getByPlaceholder('Venue name, city or full address');
+        await venue.waitFor();
+        await checkInput(venue);
+        await venue.fill('Paris');
       }
       if (!mobile) assert.equal(await page.getByText('Envelope Animation',{exact:true}).isVisible(), !fixed);
       await next();
@@ -67,7 +79,34 @@ const origin = 'http://localhost:3115';
           await next();
           await page.locator('[data-option="env_rosas"][aria-pressed=true]').waitFor();
         }
-      } else await page.locator('input[placeholder="you@example.com"]:visible').first().waitFor();
+      } else {
+        if (!fixed) {
+          await page.locator('[data-invitation-reveal]').waitFor();
+          await stable();
+          if (process.env.CAPTURE && mobile) {
+            await page.waitForTimeout(2050);
+            await page.screenshot({ path: '../reveal-' + width + '.png' });
+          }
+        }
+        const email = page.getByPlaceholder('you@example.com').first();
+        await email.waitFor();
+        await stable();
+        await checkInput(email);
+        if (mobile) {
+          await email.fill('bad-email');
+          await next();
+          await page.getByRole('alert').first().waitFor();
+          await email.fill('trial@example.invalid');
+          await next();
+          const password = page.locator('input[type=password]');
+          await password.waitFor();
+          await stable();
+          await checkInput(password);
+          assert(await password.evaluate(el => el.getBoundingClientRect().bottom <= document.querySelector('main footer').getBoundingClientRect().top), 'Password should clear the footer');
+          await email.fill('updated@example.invalid');
+          if (process.env.CAPTURE) await page.screenshot({ path: '../login-' + width + '.png' });
+        }
+      }
       await page.close();
     }
   } finally { await browser.close(); }

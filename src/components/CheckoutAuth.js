@@ -75,17 +75,17 @@ export default function CheckoutAuth({ locale, onClose, onReady, initialEmail = 
     } catch { setMessage(t.error); }
     finally { setBusy(false); }
   };
-  const field = { width: '100%', minHeight: 50, padding: '1rem', border: '1px solid #cab9a8', borderRadius: 12, font: 'inherit', boxSizing: 'border-box' };
-  return <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#0008', display: 'grid', placeItems: 'center', padding: 20 }}>
-    <section role="dialog" aria-modal="true" aria-labelledby="checkout-auth-title" style={{ background: '#fffaf5', color: '#3d2b1f', padding: 28, borderRadius: 24, width: 'min(100%, 440px)' }}>
+  const field = { width: '100%', minHeight: 50, padding: '1rem', border: '1px solid #cab9a8', borderRadius: 12, fontFamily: 'inherit', fontSize: 'max(16px, 1rem)', boxSizing: 'border-box' };
+  return <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#0008', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', placeItems: 'center', padding: 20 }}>
+    <section role="dialog" aria-modal="true" aria-labelledby="checkout-auth-title" style={{ background: '#fffaf5', color: '#3d2b1f', padding: 28, borderRadius: 24, width: 'min(100%, 440px)', minWidth: 0, maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto' }}>
       <h2 id="checkout-auth-title">{t.title}</h2><p>{t.text}</p>
       {!currentUser && <>
         <button autoFocus type="button" disabled={busy} onClick={google} style={{ ...field, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, background: '#fff', fontWeight: 700 }}><GoogleMark />{t.google}</button>
         <p style={{ textAlign: 'center', color: '#806f62' }}>{t.or}</p>
-        <form onSubmit={submit} style={{ display: 'grid', gap: 14, margin: '16px 0' }}>
+        <form onSubmit={submit} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14, margin: '16px 0' }}>
           <label>{p.email}<input required type="email" autoComplete="email" disabled={busy} value={email} onChange={e => { setEmail(e.target.value); setMessage(''); }} style={field} /></label>
           {passwordStep && <>
-            <label>{p.password}<input autoFocus required type="password" autoComplete="current-password" minLength={MIN_PASSWORD_LENGTH} value={password} onChange={e => setPassword(e.target.value)} style={field} /></label>
+            <label>{p.password}<input required type="password" autoComplete="current-password" minLength={MIN_PASSWORD_LENGTH} value={password} onChange={e => setPassword(e.target.value)} style={field} /></label>
             <small style={{ color: '#806f62', lineHeight: 1.5 }}>{p.hint}</small>
           </>}
           <button disabled={busy} style={{ ...field, background: '#4b2d1c', color: '#fff', fontWeight: 700 }}>{busy ? '…' : p.continue} →</button>

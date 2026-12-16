@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState } from "react";
+import { INTROLESS_IDS } from '@/lib/signature-catalog.mjs';
 import InvitationPhone from "@/components/InvitationPhone";
 import { restorePricingPreview } from "@/lib/pricing-preview.mjs";
 import {hasPaidAccess} from '@/lib/purchase-access.mjs';
@@ -114,13 +115,9 @@ export default function PackagesPaywall({ locale = "en" }) {
     window.history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
     const frameId = window.requestAnimationFrame(() => window.scrollTo(0, 0));
-    const settleId = window.setTimeout(() => window.scrollTo(0, 0), 250);
-    const mediaSettleId = window.setTimeout(() => window.scrollTo(0, 0), 900);
     return () => {
       window.cancelAnimationFrame(frameId);
-      window.clearTimeout(settleId);
-      window.clearTimeout(mediaSettleId);
-      window.history.scrollRestoration = "auto";
+          window.history.scrollRestoration = "auto";
     };
   }, []);
 
@@ -270,7 +267,9 @@ export default function PackagesPaywall({ locale = "en" }) {
             </div>
             <div className={previewStyles.phone}>
               <InvitationPhone data={previewData} title={copy.seePreview} />
-              <small>{copy.previewHint}</small>
+              <small>{INTROLESS_IDS.has(previewData.themeId)
+                ? (locale === 'fr' ? 'Explorez votre faire-part dans le téléphone' : locale === 'es' ? 'Explorad vuestra invitación en el teléfono' : 'Explore your invitation inside the phone')
+                : copy.previewHint}</small>
               <div className={previewStyles.notice}><strong>{copy.previewBadge}</strong><span>{copy.previewEditable}</span></div>
             </div>
           </section>
@@ -283,7 +282,7 @@ export default function PackagesPaywall({ locale = "en" }) {
       <div className={styles.purchaseBar}>
         <div className={styles.purchaseSummary}><span>{selectedCopy.name}</span><strong>${selectedPrice.toFixed(2)}</strong></div>
         <button type="button" onClick={startStripeCheckout} disabled={paymentLoading} className={styles.purchaseButton}>
-          {paymentLoading ? "Secure checkout…" : `${copy.buy} ${selectedCopy.name}`}<span aria-hidden="true">→</span>
+          {paymentLoading ? (locale === "fr" ? "Paiement sécurisé…" : locale === "es" ? "Pago seguro…" : "Secure checkout…") : `${copy.buy} ${selectedCopy.name}`}<span aria-hidden="true">→</span>
         </button>
         {paymentError && !showPaymentSheet && <span className={styles.paymentError}>{paymentError}</span>}
         <small>{copy.secure}</small>

@@ -437,12 +437,12 @@ export default function Home({ locale = 'en' }) {
                   <li><span className={styles.checkIcon}>✓</span> {t('No AI credits included', 'No incluye créditos de IA')}</li>
                 </ul>
               </div>
-              <Link href={link('/collections')} className="btn-secondary" style={{ width: '100%', textAlign: 'center', marginTop: '2rem' }}>{t('Select Standard', 'Elegir Estándar')}</Link>
+              <Link onClick={() => window.localStorage.setItem('checkoutSelectedPlan', 'standard')} href={link('/collections')} className="btn-secondary" style={{ width: '100%', textAlign: 'center', marginTop: '2rem' }}>{t('Select Standard', 'Elegir Estándar')}</Link>
             </div>
             <div className={`${styles.pricingCard} ${styles.pricingCardFeatured}`}>
               <div className={styles.pricingBadge}>{t('Studio service', 'Servicio de estudio')}</div>
               <div>
-                <h3 className="heading-md">{t('Custom', 'Expert')}</h3>
+                <h3 className="heading-md">Expert</h3>
                 <p className="text-sm" style={{ marginTop: '0.5rem' }}>{t('100% bespoke "Fait main" questionnaire onboarding, team review & site validation.', 'Cuestionario inicial completamente personalizado, revisión del equipo y validación del sitio.')}</p>
                 <div className={styles.pricingPrice}>$149.00</div>
                 <ul className={styles.pricingList}>
@@ -453,10 +453,10 @@ export default function Home({ locale = 'en' }) {
                   <li><span className={styles.checkIcon}>✓</span> {t('Studio crafts and publishes your invitation after approval', 'El estudio crea y publica vuestra invitación tras la aprobación')}</li>
                   <li><span className={styles.checkIcon}>✓</span> {t('Personal concierge & priority support', 'Atención personalizada y soporte prioritario')}</li>
                   <li><span className={styles.checkIcon}>✓</span> <strong>{t('Create up to 5 images and 5 music tracks with AI', 'Crea hasta 5 imágenes y 5 pistas de música con IA')}</strong></li>
-                  <li><span className={styles.checkIcon}>✓</span> {t('Everything included in Premium', 'Todo lo incluido en Premium')}</li>
+                  <li><span className={styles.checkIcon}>✓</span> {isFrench ? 'Tout ce qui est inclus dans Standard' : t('Everything included in Standard', 'Todo lo incluido en Estándar')}</li>
                 </ul>
               </div>
-              <Link href={link('/collections')} className="btn-primary" style={{ width: '100%', textAlign: 'center', marginTop: '2rem', backgroundColor: '#ffffff', color: '#5C3A1E', borderColor: '#ffffff', fontWeight: 700 }}>{t('Select Expert', 'Elegir Expert')}</Link>
+              <Link onClick={() => window.localStorage.setItem('checkoutSelectedPlan', 'expert')} href={link('/collections')} className="btn-primary" style={{ width: '100%', textAlign: 'center', marginTop: '2rem', backgroundColor: '#ffffff', color: '#5C3A1E', borderColor: '#ffffff', fontWeight: 700 }}>{t('Select Expert', 'Elegir Expert')}</Link>
             </div>
           </div>
           <div className={styles.pricingAddons}>

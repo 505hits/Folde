@@ -382,7 +382,7 @@ function DashboardContent({ locale = "en" }) {
                       placeholder="Emma"
                       value={loginForm.name}
                       onChange={e => setLoginForm({ ...loginForm, name: e.target.value })}
-                      style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #e0dcd7', fontSize: '0.9rem', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #e0dcd7', fontSize: 'max(16px, 1rem)', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
                     />
                   </div>
                   <div style={{ flex: 1 }}>
@@ -392,7 +392,7 @@ function DashboardContent({ locale = "en" }) {
                       placeholder="Lucas"
                       value={loginForm.partnerName}
                       onChange={e => setLoginForm({ ...loginForm, partnerName: e.target.value })}
-                      style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #e0dcd7', fontSize: '0.9rem', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #e0dcd7', fontSize: 'max(16px, 1rem)', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
                     />
                   </div>
                 </div>
@@ -409,7 +409,7 @@ function DashboardContent({ locale = "en" }) {
                 disabled={isSubmitting}
                 value={loginForm.email}
                 onChange={e => { setLoginForm({ ...loginForm, email: e.target.value }); setLoginError(''); setAuthSuccessMsg(''); }}
-                style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #e0dcd7', fontSize: '0.9rem', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #e0dcd7', fontSize: 'max(16px, 1rem)', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
               />
             </div>
 
@@ -419,12 +419,11 @@ function DashboardContent({ locale = "en" }) {
               <input
                 type="password"
                 required
-                autoFocus
                 autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
                 placeholder="••••••••"
                 value={loginForm.password}
                 onChange={e => setLoginForm({ ...loginForm, password: e.target.value })}
-                style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #e0dcd7', fontSize: '0.9rem', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '0.7rem 0.85rem', borderRadius: '10px', border: '1px solid #e0dcd7', fontSize: 'max(16px, 1rem)', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
               />
             </div>
             )}

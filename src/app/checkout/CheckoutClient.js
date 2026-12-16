@@ -15,7 +15,7 @@ import InvitationDetails from '@/components/InvitationDetails';
 import MobileInvitationFunnel from "./MobileInvitationFunnel";
 import { track } from "@/lib/analytics";
 import { InstagramIcon, TikTokIcon } from "@/components/SocialVideos";
-import buildingStyles from "./mobile-building.module.css";
+import InvitationReveal, { revealDuration } from "./InvitationReveal";
 import { SIGNATURE_TEMPLATES, INTROLESS_IDS } from "@/lib/signature-catalog.mjs";
 
 
@@ -698,6 +698,12 @@ function CheckoutContent({ locale = "en" }) {
     images: {},
   }), [locale, debouncedAccount.name, debouncedAccount.partnerName, debouncedPreviewDate, debouncedPreviewVenue, debouncedPreviewStoryTitle, debouncedPreviewStoryText, invitationDetails, selectedTheme, selectedEnvelope, selectedHeroVideo]);
 
+  useEffect(() => {
+    if (desktopPreviewStage !== 'building') return;
+    const timer = window.setTimeout(() => setDesktopPreviewStage('email'), revealDuration());
+    return () => window.clearTimeout(timer);
+  }, [desktopPreviewStage]);
+
   const handleNextStep = async () => {
     setAuthError('');
     if (step === 1) {
@@ -713,6 +719,7 @@ function CheckoutContent({ locale = "en" }) {
         setAuthError('Please enter both names to continue.');
         return;
       }
+      document.activeElement?.blur?.();
       track('start_customization');
       if (currentUser) {
         setDesktopSaving(true);
@@ -726,7 +733,7 @@ function CheckoutContent({ locale = "en" }) {
         return;
       }
       setDesktopPreviewStage('building');
-      window.setTimeout(() => setDesktopPreviewStage('email'), 3200);
+
       return;
     }
     if (step === 2) {
@@ -1235,11 +1242,7 @@ function CheckoutContent({ locale = "en" }) {
     return (
       <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '2rem', color: '#3d2b1f', background: 'radial-gradient(circle at 80% 10%, rgba(176,137,104,.18), transparent 32%), #faf7f1' }}>
         {desktopPreviewStage === 'building' ? (
-          <div className={buildingStyles.buildingCard} role="status" aria-live="polite" style={{ width: 'min(100%, 520px)' }}>
-            <div className={buildingStyles.buildingVisual} aria-hidden="true"><i /><i className={buildingStyles.orbitTwo} /><div className={buildingStyles.miniInvitation}><span>{account.name?.[0] || 'F'}</span><b>&amp;</b><span>{account.partnerName?.[0] || 'W'}</span></div><span className={buildingStyles.sparkOne}>✦</span><span className={buildingStyles.sparkTwo}>✦</span><span className={buildingStyles.sparkThree}>✦</span></div>
-            <div className={buildingStyles.buildingCopy}><strong>{locale === 'fr' ? 'Création de votre invitation' : locale === 'es' ? 'Creando vuestra invitación' : 'Creating your invitation'}</strong><span>{locale === 'fr' ? 'Nous assemblons vos prénoms, votre date et le design choisi…' : locale === 'es' ? 'Estamos reuniendo vuestros nombres, la fecha y el diseño elegido…' : 'Bringing your names, date and chosen design together…'}</span></div>
-            <div className={buildingStyles.buildingProgress}><i /></div>
-          </div>
+          <InvitationReveal account={account} locale={locale} date={previewDate} />
         ) : (
           <form onSubmit={submitDesktopPreview} style={{ width: 'min(100%, 540px)', padding: 'clamp(2rem,5vw,3.5rem)', border: '1px solid rgba(61,43,31,.12)', borderRadius: 30, background: '#fffdf9', boxShadow: '0 28px 80px rgba(61,43,31,.13)', textAlign: 'center' }}>
             <div style={{ width: 64, height: 64, display: 'grid', placeItems: 'center', margin: '0 auto 1.5rem', borderRadius: '50%', color: '#fff', background: '#6e7b56', boxShadow: '0 0 0 12px #eef1e9', fontSize: '1.6rem' }}>✓</div>
@@ -1251,9 +1254,9 @@ function CheckoutContent({ locale = "en" }) {
               <button type="button" onClick={desktopGoogle} disabled={desktopSaving} style={{ width: '100%', minHeight: 58, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, border: '1px solid #d9cbbb', borderRadius: 999, color: '#1a1a1a', background: '#fff', fontWeight: 700, fontSize: '1rem', cursor: 'pointer' }}><GoogleMark />{authCopy.google}</button>
               <p aria-hidden="true" style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '1.1rem 0', color: '#8a7867', fontSize: '.8rem' }}><span style={{ flex: 1, height: 1, background: '#e3d6c8' }} />{authCopy.or}<span style={{ flex: 1, height: 1, background: '#e3d6c8' }} /></p>
             </>}
-            <input type="email" autoFocus autoComplete="email" disabled={desktopSaving} value={account.email || ''} onChange={(event) => { setAccount((value) => ({ ...value, email: event.target.value })); setAuthError(''); }} placeholder="you@example.com" style={{ ...inputStyle, height: 62, marginBottom: '1rem' }} />
+            <input type="email" autoComplete="email" disabled={desktopSaving} value={account.email || ''} onChange={(event) => { setAccount((value) => ({ ...value, email: event.target.value })); setAuthError(''); }} placeholder="you@example.com" style={{ ...inputStyle, height: 62, marginBottom: '1rem' }} />
             {desktopPasswordStep && !currentUser && <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
-              <input type="password" autoFocus autoComplete="current-password" value={desktopPassword} onChange={(event) => setDesktopPassword(event.target.value)} placeholder={passwordCopy(locale).password} aria-label={passwordCopy(locale).password} style={{ ...inputStyle, height: 62 }} />
+              <input type="password" autoComplete="current-password" value={desktopPassword} onChange={(event) => setDesktopPassword(event.target.value)} placeholder={passwordCopy(locale).password} aria-label={passwordCopy(locale).password} style={{ ...inputStyle, height: 62 }} />
               <small style={{ display: 'block', marginTop: '.5rem', color: '#806f62', lineHeight: 1.5 }}>{passwordCopy(locale).hint}</small>
             </div>}
             {authError && <p role="alert" style={{ color: '#a33b32', margin: '0 0 .75rem', fontSize: '.84rem' }}>{authError}</p>}
