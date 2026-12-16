@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import InvitationDetails from '@/components/InvitationDetails';
 import styles from "./mobile-funnel.module.css";
 import phoneStyles from "./mobile-funnel-phone.module.css";
-import buildingStyles from "./mobile-building.module.css";
+import InvitationReveal, { revealDuration } from "./InvitationReveal";
 import layoutStyles from "./mobile-funnel-layout.module.css";
 import { GoogleMark, passwordCopy, isEmail, MIN_PASSWORD_LENGTH } from "@/components/CheckoutAuth";
 import { track } from "@/lib/analytics";
@@ -189,12 +189,14 @@ export default function MobileInvitationFunnel({
   }, [screen]);
 
   useEffect(() => {
-    if (!building) return;
-    const timer = window.setTimeout(() => setBuilding(false), 3200);
+    stageRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    if (!building || screen !== 5) return;
+    const timer = window.setTimeout(() => setBuilding(false), revealDuration());
     return () => window.clearTimeout(timer);
-  }, [building]);
+  }, [building, screen]);
 
   const validateAndContinue = async () => {
+    document.activeElement?.blur?.();
     setError("");
     if (screen === 1 && (!account.name.trim() || !account.partnerName.trim())) return setError(copy.errorNames);
     if (screen === 1 && !previewDate) return setError(copy.errorDate);
@@ -236,7 +238,7 @@ export default function MobileInvitationFunnel({
   return (
     <main className={`${styles.funnel} ${layoutStyles.fullPage}`}>
       <header className={styles.header}>
-        <button type="button" onClick={() => screen === 1 ? history.back() : setScreen((current) => previousScreen(current))} aria-label="Back">←</button>
+        <button type="button" onClick={() => { setBuilding(false); setError(""); screen === 1 ? history.back() : setScreen(previousScreen(screen)); }} aria-label="Back">←</button>
         <a href={locale === "en" ? "/" : `/${locale}`} className={styles.logo}>FOLDÈ</a>
         <span>{position}/{visibleScreens.length}</span>
       </header>
@@ -307,15 +309,7 @@ export default function MobileInvitationFunnel({
         {screen === 4 && <div className={styles.locationStep}><InvitationDetails locale={locale} venue={previewVenue} setVenue={setPreviewVenue} /></div>}
 
         {screen === 5 && building && (
-          <div className={buildingStyles.buildingCard} role="status" aria-live="polite">
-            <div className={buildingStyles.buildingVisual} aria-hidden="true">
-              <i /><i className={buildingStyles.orbitTwo} />
-              <div className={buildingStyles.miniInvitation}><span>{account.name?.[0] || "F"}</span><b>&amp;</b><span>{account.partnerName?.[0] || "W"}</span></div>
-              <span className={buildingStyles.sparkOne}>✦</span><span className={buildingStyles.sparkTwo}>✦</span><span className={buildingStyles.sparkThree}>✦</span>
-            </div>
-            <div className={buildingStyles.buildingCopy}><strong>{copy.buildingTitle}</strong><span>{copy.buildingText}</span></div>
-            <div className={buildingStyles.buildingProgress}><i /></div>
-          </div>
+          <InvitationReveal account={account} locale={locale} date={previewDate} />
         )}
 
         {screen === 5 && !building && (
@@ -328,7 +322,7 @@ export default function MobileInvitationFunnel({
               </>}
               <label><span>Email</span><input type="email" autoComplete="email" disabled={submitting} value={account.email} onChange={(event) => { setAccount((value) => ({ ...value, email: event.target.value })); setError(''); }} placeholder={copy.email} /></label>
               {passwordStep && !signedIn && <>
-                <label><span>{pw.password}</span><input type="password" autoFocus autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="•••••" /></label>
+                <label><span>{pw.password}</span><input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="•••••" /></label>
                 <small style={{ lineHeight: 1.45 }}>{pw.hint}</small>
               </>}
             <small>◇ {copy.private}</small>
