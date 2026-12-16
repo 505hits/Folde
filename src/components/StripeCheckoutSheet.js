@@ -109,13 +109,13 @@ export default function StripeCheckoutSheet({
           savedPaymentMethod: { enableSave: 'never', enableRedisplay: 'never' },
         } });
         const actionsReady = checkout.loadActions();
-        paymentElement = checkout.createPaymentElement({ layout: 'tabs', paymentMethodOrder: ['card'], wallets: { applePay: 'never', googlePay: 'never', link: 'never' } });
+        paymentElement = checkout.createPaymentElement({ layout: 'tabs', paymentMethodOrder: ['card'], wallets: { applePay: 'auto', googlePay: 'auto', link: 'never' } });
         expressElement = checkout.createExpressCheckoutElement({
           buttonHeight: 52,
           buttonTheme: { applePay: 'black', googlePay: 'black' },
           paymentMethodOrder: ['apple_pay', 'google_pay', 'link'],
           paymentMethods: { applePay: 'always', googlePay: 'always', link: 'auto' },
-          layout: { maxColumns: 2, maxRows: 2, overflow: 'never' },
+          layout: { maxColumns: 2, maxRows: 3, overflow: 'never' },
         });
         paymentElement.on('ready', () => {
           if (!alive) return;
@@ -123,7 +123,19 @@ export default function StripeCheckoutSheet({
           trackOnce(`checkout-${sessionId}`, 'begin_checkout', { currency: 'USD', value: Number(amount), checkout_type: 'embedded', event_id: `checkout_${sessionId}`, items: [planItem(planName)] });
         });
         paymentElement.on('loaderror', () => { if (alive) setError(t.stripeError); });
-        expressElement.on('ready', event => { if (alive) setWalletsAvailable(Boolean(event.availablePaymentMethods && Object.values(event.availablePaymentMethods).some(Boolean))); });
+        // Stripe can finish wallet eligibility checks after the first ready event.
+        expressElement.on('ready', ({ availablePaymentMethods }) => {
+          if (alive) setWalletsAvailable(Object.values(availablePaymentMethods || {}).some(Boolean));
+        });
+        expressElement.on('availablepaymentmethodschange', ({ paymentMethods }) => {
+          if (alive) setWalletsAvailable(Object.values(paymentMethods || {}).some(method => method?.available));
+        });
+        expressElement.on('loaderror', () => {
+          if (!alive) return;
+          expressElement.destroy();
+          expressElement = null;
+          setWalletsAvailable(false);
+        });
         expressElement.on('cancel', () => { busyRef.current = false; if (alive) setBusy(false); });
         expressElement.on('confirm', async event => { await actionsReady; if (alive) confirmRef.current?.(event); });
         paymentElement.mount(mountRef.current);
@@ -197,9 +209,9 @@ export default function StripeCheckoutSheet({
             <p>{paymentError || error}</p>
           </div>
         )}
-        <div className={styles.expressGroup} style={walletsAvailable === false ? { display: 'none' } : undefined}>
+        <div className={styles.expressGroup} style={walletsAvailable === false ? { height: 0, overflow: 'hidden', margin: 0 } : undefined}>
           <div ref={expressRef} />
-          <p className={styles.separator}>{t.orCard}</p>
+          {walletsAvailable && <p className={styles.separator}>{t.orCard}</p>}
         </div>
         <div ref={mountRef} className={styles.checkoutMount} />
         {clientSecret && <button type="button" className={styles.confirmPayment} disabled={!ready || !paymentReady || busy} onClick={() => confirmRef.current?.()}>{busy ? t.processing : t.confirm}</button>}
