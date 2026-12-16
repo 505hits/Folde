@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from '@/lib/supabase';
@@ -372,6 +372,11 @@ function CheckoutContent({ locale = "en" }) {
   const [step, setStep] = useState(1);
   const [resumeFunnel,setResumeFunnel] = useState(false);
   const [resuming,setResuming] = useState(false);
+  const [savingPreview, setSavingPreview] = useState(false);
+  const [navigating, startNavigation] = useTransition();
+  const googleReturn = useRef(false);
+  const initialQuery = useRef(null);
+  const [saveFailed, setSaveFailed] = useState(false);
   useEffect(()=>{let active=true; const check=async()=>{const {data:{session}}=await supabase.auth.getSession();if(session && await hasPaidAccess(session) && active)router.replace(locale==='en'?'/dashboard':`/${locale}/dashboard`);};check().catch(()=>{});const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{setTimeout(()=>check().catch(()=>{}),0);});return()=>{active=false;subscription.unsubscribe();};},[locale,router]);
   const [isMobileViewport, setIsMobileViewport] = useState(null);
   const [desktopPreviewStage, setDesktopPreviewStage] = useState('editing');
@@ -498,7 +503,9 @@ function CheckoutContent({ locale = "en" }) {
 
   useEffect(() => {
     const saved = typeof window !== 'undefined' && localStorage.getItem('selectedTemplate');
-    const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+    // Keep the initial query across effect replays after the OAuth URL is cleaned.
+    initialQuery.current ??= window.location.search;
+    const params = new URLSearchParams(initialQuery.current);
     const requestedTemplate = params.get('template');
     // A previous Signature visit must not remove customization from a fresh start.
     const explicit = themes.some(t => t.id === requestedTemplate) ? requestedTemplate : null;
@@ -507,43 +514,29 @@ function CheckoutContent({ locale = "en" }) {
     let restoreDesign = false;
     if (requestedTemplate) track('select_item', { item_list_id: 'collections', item_list_name: 'Collections', items: [{ item_id: requestedTemplate, item_name: requestedTemplate, item_category: 'design' }] });
     if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
+      let resumed = null;
       const resumeToken = explicit ? null : params.get('resume');
       if (resumeToken) {
         try {
           const normalized = resumeToken.replace(/-/g, '+').replace(/_/g, '/');
           const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
           const bytes = Uint8Array.from(atob(padded), char => char.charCodeAt(0));
-          const resumed = JSON.parse(new TextDecoder().decode(bytes));
-          window.requestAnimationFrame(() => {
-            setAccount(prev => ({
-              ...prev,
-              name: resumed.name || prev.name,
-              partnerName: resumed.partnerName || prev.partnerName,
-              email: resumed.email || prev.email,
-            }));
-            if (themes.some(theme => theme.id === resumed.selectedTheme)) setSelectedTheme(resumed.selectedTheme);
-            if (ORDERED_ENVELOPE_OPTIONS.some(option => option.id === resumed.selectedEnvelope)) setSelectedEnvelope(resumed.selectedEnvelope);
-            if (HERO_VIDEO_OPTIONS.some(option => option.id === resumed.selectedHeroVideo)) setSelectedHeroVideo(resumed.selectedHeroVideo);
-            if (resumed.previewDate) setPreviewDate(resumed.previewDate);
-            if (resumed.previewVenue) setPreviewVenue(resumed.previewVenue);
-            if (resumed.invitationDetails) setInvitationDetails(resumed.invitationDetails);
-          });
+          resumed = JSON.parse(new TextDecoder().decode(bytes));
         } catch (error) {
           console.warn('Unable to restore the emailed preview.', error);
         }
       }
       const savedPreviewDraft = sessionStorage.getItem('checkoutPreviewDraft') || localStorage.getItem('checkoutPreviewDraft');
-      if (savedPreviewDraft) {
+      if (savedPreviewDraft || resumed) {
         try {
-          const draft = JSON.parse(savedPreviewDraft);
+          const draft = { ...JSON.parse(savedPreviewDraft || '{}'), ...resumed };
           setAccount(prev => ({
             ...prev,
             name: draft.name || prev.name,
             partnerName: draft.partnerName || prev.partnerName,
             email: draft.email || prev.email,
           }));
-          restoreDesign = draft.selectedTheme === initialTemplate || (!explicit && params.has('continue'));
+          restoreDesign = draft.selectedTheme === initialTemplate || (!explicit && (resumed || params.has('continue')));
           if (restoreDesign && themes.some(t => t.id === draft.selectedTheme)) setSelectedTheme(draft.selectedTheme);
           if (ORDERED_ENVELOPE_OPTIONS.some(option => option.id === draft.selectedEnvelope)) setSelectedEnvelope(draft.selectedEnvelope);
           if (HERO_VIDEO_OPTIONS.some(option => option.id === draft.selectedHeroVideo)) setSelectedHeroVideo(draft.selectedHeroVideo);
@@ -1038,33 +1031,53 @@ function CheckoutContent({ locale = "en" }) {
   };
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    let resume = params.get('continue') === '1';
+    let resume = googleReturn.current || params.get('continue') === '1';
     try {
       if (sessionStorage.getItem(FUNNEL_RESUME_KEY) === '1') resume = true;
       sessionStorage.removeItem(FUNNEL_RESUME_KEY);
     } catch {}
     if (!resume) return;
+    googleReturn.current = true;
+    setResuming(true);
     if (params.has('continue')) {
       params.delete('continue');
       params.delete('resume');
       const query = params.toString();
       window.history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash);
     }
-    // Show "Signing you in" only while the session check is pending: if the
-    // visitor came back without signing in (e.g. pressed Back on Google), the
-    // check settles first and the funnel stays visible. A timeout guarantees
-    // the screen can never stay stuck.
-    let settled = false;
-    const frame = window.requestAnimationFrame(() => { if (!settled) setResuming(true); });
-    const fallback = window.setTimeout(() => setResuming(false), 15000);
+    // Keep the form off screen until the OAuth session check has settled.
+    let active = true;
+    const fallback = window.setTimeout(() => {
+      active = false;
+      setResuming(false);
+    }, 15000);
     supabase.auth.getSession().then(({ data: { session } }) => {
-      settled = true;
-      if (session) { setResuming(true); setResumeFunnel(true); }
-      else { setResuming(false); window.clearTimeout(fallback); }
-    }).catch(() => { settled = true; setResuming(false); window.clearTimeout(fallback); });
-    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(fallback); };
+      if (!active) return;
+      window.clearTimeout(fallback);
+      if (session) setResumeFunnel(true);
+      else setResuming(false);
+    }).catch(() => {
+      window.clearTimeout(fallback);
+      if (active) setResuming(false);
+    });
+    return () => { active = false; window.clearTimeout(fallback); };
   }, []);
   const completeMobileFunnel = async (email, password) => {
+    // Auth publishes the user before the draft has been saved. Do not let
+    // the signed-in step list redirect the login screen to the date form.
+    setSaveFailed(false);
+    setSavingPreview(true);
+    try {
+      await saveAndContinue(email, password);
+    } catch (error) {
+      setSaveFailed(true);
+      throw error;
+    } finally {
+      setSavingPreview(false);
+      setResuming(false);
+    }
+  };
+  const saveAndContinue = async (email, password) => {
     let {data:{session}}=await supabase.auth.getSession();
     if(!session){
       if (!password) throw new Error(locale === 'fr' ? 'Session expirée. Reconnectez-vous.' : locale === 'es' ? 'Sesión caducada. Vuelve a iniciar sesión.' : 'Session expired. Please sign in again.');
@@ -1074,7 +1087,7 @@ function CheckoutContent({ locale = "en" }) {
       ({data:{session}} = await supabase.auth.getSession());
       if(!session) throw new Error(passwordMessage({ code: 'confirm-email' }, locale));
     }
-    if(await hasPaidAccess(session)){router.replace(localizedRoute('/dashboard'));return;}
+    if(await hasPaidAccess(session)){startNavigation(() => router.replace(localizedRoute('/dashboard')));return;}
     email=session.user.email;
     const finalAccount = { ...account, name: account.name.trim(), partnerName: account.partnerName.trim(), email };
     const draft = {
@@ -1139,7 +1152,7 @@ function CheckoutContent({ locale = "en" }) {
     window.history.replaceState(window.history.state, '', backUrl);
     track('generate_lead', { lead_source: 'invitation_preview', design: selectedTheme || '', device: isMobileViewport ? 'mobile' : 'desktop' });
 
-    router.push(locale === 'en' ? '/packages' : `/${locale}/packages`);
+    startNavigation(() => router.push(locale === 'en' ? '/packages' : `/${locale}/packages`));
   };
   // GA4: desktop progress through the creation funnel (mobile is tracked in MobileInvitationFunnel).
   useEffect(() => {
@@ -1150,16 +1163,30 @@ function CheckoutContent({ locale = "en" }) {
   }, [isMobileViewport, step, desktopPreviewStage]);
   const resumedFunnel = useRef(false);
   useEffect(() => {
-    if (!resumeFunnel || !account.name || resumedFunnel.current) return;
+    if (!resumeFunnel || resumedFunnel.current) return;
+    if (!account.name || !account.partnerName) {
+      setResumeFunnel(false);
+      setResuming(false);
+      return;
+    }
     resumedFunnel.current = true;
     completeMobileFunnel('').catch(() => {
       setResuming(false);
       setAuthError('We could not securely save your preview. Please try again.');
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resumeFunnel, account.name]);
+  }, [resumeFunnel, account.name, account.partnerName]);
 
-  if (resuming) {
+  if (saveFailed && currentUser) {
+    return <main style={{ minHeight: '100svh', display: 'grid', placeContent: 'center', padding: 24, textAlign: 'center' }}>
+      <p role="alert">{locale === 'fr' ? 'Impossible d’enregistrer votre invitation pour le moment.' : locale === 'es' ? 'No se ha podido guardar la invitación.' : 'Could not save your invitation.'}</p>
+      <button className="btn-primary" onClick={() => completeMobileFunnel(currentUser.email).catch(() => {})}>
+        {locale === 'fr' ? 'Réessayer' : locale === 'es' ? 'Reintentar' : 'Try again'}
+      </button>
+    </main>;
+  }
+
+  if (resuming || navigating || (savingPreview && currentUser)) {
     return (
       <main role="status" aria-live="polite" style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', padding: '2rem', color: '#3d2b1f', background: '#faf7f1', textAlign: 'center' }}>
         <div>
