@@ -156,7 +156,7 @@ export default function SignatureBody({ ctx, s, art, options = {}, opening = nul
           <div className={s.dressCard}>
             <Heading s={s} kicker={copy.dressCodeInspiration} title={copy.dressCodeTitle} />
             <Reveal variant="blur" className={t.dressCode?.image || !art.dress ? s.dressPhoto : s.dressArt}>
-              <img src={t.dressCode?.image || art.dress || '/images/dress_code_floral.webp'} alt={copy.dressCodeInspiration} loading="lazy" />
+              <img src={t.dressCode?.image || art.dress || '/images/dress_code_floral.png'} alt={copy.dressCodeInspiration} loading="lazy" />
             </Reveal>
             {t.dressCode?.text && <Reveal variant="write" delay={150} className={s.flourish}><span>{t.dressCode.text}</span></Reveal>}
           </div>

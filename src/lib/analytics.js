@@ -1,4 +1,5 @@
 import { hasAdsConsent, isTrackingPage, trackMeta } from './meta-tracking.mjs';
+import { GA_ID, startAnalytics } from './ga';
 
 // Google Analytics 4 events for the whole conversion path. Scripts load only
 // after consent; events use GA4's recommended names (login, sign_up,
@@ -31,6 +32,7 @@ export function track(event, params = {}, key) {
     if (!isTrackingPage(window.location.pathname)) return;
     let analytics = false;
     try { analytics = localStorage.getItem('folde-consent') === 'granted'; } catch {}
+    if (analytics) { window[`ga-disable-${GA_ID}`] = false; startAnalytics(); }
     if (analytics && typeof window.gtag === 'function') once('ga', key, () => window.gtag('event', event, {
       ...params, page_location: window.location.origin + window.location.pathname, page_referrer: '', page_title: 'FOLDÈ Wedding',
     }));

@@ -691,14 +691,14 @@ function CheckoutContent({ locale = "en" }) {
       showGifts: true,
     },
     gallery: [
-      "/images/couple_beach_sunset_1782995185709.webp",
-      "/images/couple_elegant_dinner_1782995195329.webp",
-      "/images/couple_forest_walk_1782995203954.webp",
-      "/images/couple_cafe_smile_1782995212728.webp",
+      "/images/couple_beach_sunset_1782995185709.png",
+      "/images/couple_elegant_dinner_1782995195329.png",
+      "/images/couple_forest_walk_1782995203954.png",
+      "/images/couple_cafe_smile_1782995212728.png",
     ],
     guestGallery: [
-      "/images/couple_cafe_smile_1782995212728.webp",
-      "/images/couple_beach_sunset_1782995185709.webp",
+      "/images/couple_cafe_smile_1782995212728.png",
+      "/images/couple_beach_sunset_1782995185709.png",
     ],
     images: {},
   }), [locale, debouncedAccount.name, debouncedAccount.partnerName, debouncedPreviewDate, debouncedPreviewVenue, debouncedPreviewStoryTitle, debouncedPreviewStoryText, invitationDetails, selectedTheme, selectedEnvelope, selectedHeroVideo]);

@@ -6,11 +6,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { pagePath } from '@/lib/routes.mjs';
+import { GA_ID, startAnalytics } from '@/lib/ga';
 import styles from './cookie-consent.module.css';
 import { ADS_COOKIE, ADS_KEY, CONSENT_EVENT, isTrackingPage, rememberLanding } from '@/lib/meta-tracking.mjs';
 import { analyticsLocation, analyticsReferrer, shouldAskConsent } from '@/lib/analytics-page.mjs';
 
-export const GA_ID = 'G-G5CB9NQHZL';
 const HAS_ADS = Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID);
 export const OPEN_EVENT = 'folde:cookies';
 const COPY = {
@@ -49,17 +49,7 @@ function syncAnalytics(pathname) {
     window.gtag?.('consent', 'update', { analytics_storage: 'denied' });
     return;
   }
-  if (!window.__foldeGaLoaded) {
-    window.__foldeGaLoaded = true;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-    window.gtag('js', new Date());
-    window.gtag('config', GA_ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
-    const script = document.createElement('script');
-    script.async = true; script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
-    document.head.appendChild(script);
-  }
+  startAnalytics();
   window.gtag('consent', 'update', { analytics_storage: 'granted' });
   sendPageView(pathname);
 }

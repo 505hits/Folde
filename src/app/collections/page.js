@@ -209,7 +209,7 @@ export default function Templates({ locale = 'en' }) {
                   <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', borderRadius: '16px', overflow: 'hidden', WebkitMaskImage: '-webkit-radial-gradient(white, black)', maskImage: 'radial-gradient(white, black)', WebkitBackfaceVisibility: 'hidden', backfaceVisibility: 'hidden', transform: 'translateZ(0)' }}>
                     {t.signature ? (
                       <div className="tpl-poster" style={{ '--tpl-color': t.color }}>
-                        {t.id === 'photobooth' && <img src="/images/couple_beach_sunset_1782995185709.webp" alt="" className="tpl-poster-photo" />}
+                        {t.id === 'photobooth' && <img src="/images/couple_beach_sunset_1782995185709.png" alt="" className="tpl-poster-photo" />}
                         <img src={t.thumb} alt="" loading="lazy" className={t.thumbFit === 'cover' ? 'tpl-poster-cover' : 'tpl-poster-contain'} />
                         <span className="tpl-poster-names">{t.partner1}<em>&amp;</em>{t.partner2}</span>
                       </div>

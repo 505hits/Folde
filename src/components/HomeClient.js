@@ -63,6 +63,15 @@ const orderedCarouselItems = [...carouselItems].sort((a, b) => {
   return (aIndex === -1 ? FEATURED_TEMPLATE_NAMES.length : aIndex) - (bIndex === -1 ? FEATURED_TEMPLATE_NAMES.length : bIndex);
 });
 
+// Lighter copies of the demo photos, handed to the previews of this page only.
+const DEMO_PHOTOS = ["couple_beach_sunset_1782995185709", "couple_elegant_dinner_1782995195329", "couple_forest_walk_1782995203954", "couple_cafe_smile_1782995212728"].map((name) => `/images/${name}.webp`);
+const DEMO_MEDIA = {
+  gallery: DEMO_PHOTOS,
+  guestGallery: DEMO_PHOTOS,
+  dressCode: { image: "/images/dress_code_floral.webp" },
+  images: { venue: "https://images.pexels.com/photos/34639710/pexels-photo-34639710.jpeg?auto=compress&cs=tinysrgb&w=900" },
+};
+
 const testimonials = [
   { name: "Isabelle & Hugo", text: "FOLDÈ transformed our vision into a breathtaking digital experience. All of our guests were captivated the moment they opened it.", rating: 5 },
   { name: "Priya & Daniel", text: "The level of elegance and craftsmanship is extraordinary. Our invitation felt like a work of art, and the RSVP system made managing responses effortless.", rating: 5 },
@@ -257,6 +266,7 @@ export default function Home({ locale = 'en' }) {
                       envelopeBackground="#f2eadf"
                       onEnvelopeDismissed={() => setHeroEnvelopeDismissed(true)}
                       data={{
+                        ...DEMO_MEDIA,
                         themeId: "majestic",
                         partner1: "Anna",
                         partner2: "Tom",
@@ -325,6 +335,7 @@ export default function Home({ locale = 'en' }) {
                                 autoOpenEnvelope
                                 heroHeight="970px"
                                 data={{
+                                  ...DEMO_MEDIA,
                                   themeId: carouselThemeIds[item.name] || 'ivory',
                                   partner1: item.partner1,
                                   partner2: item.partner2,
