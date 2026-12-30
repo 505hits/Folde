@@ -1,21 +1,41 @@
 "use client";
 
-// Preferences open only through the footer; no automatic banner or overlay.
+// Google Analytics loads only after the visitor accepts. A small banner asks once
+// on public pages; detailed preferences stay available from the footer.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { pagePath } from '@/lib/routes.mjs';
+import styles from './cookie-consent.module.css';
 import { ADS_COOKIE, ADS_KEY, CONSENT_EVENT, isTrackingPage } from '@/lib/meta-tracking.mjs';
+import { analyticsLocation, analyticsReferrer, shouldAskConsent } from '@/lib/analytics-page.mjs';
 
 export const GA_ID = 'G-G5CB9NQHZL';
 export const OPEN_EVENT = 'folde:cookies';
 const COPY = {
-  en: { text: 'Optional cookies stay off until you choose. Change your preferences here at any time.', analytics: 'Audience measurement (Google Analytics)', ads: 'Advertising measurement (Meta)', save: 'Save', refuse: 'Refuse all', close: 'Close', more: 'Privacy policy' },
-  fr: { text: 'Les cookies facultatifs restent désactivés sans votre accord. Modifiez vos choix ici à tout moment.', analytics: 'Mesure d’audience (Google Analytics)', ads: 'Mesure publicitaire (Meta)', save: 'Enregistrer', refuse: 'Tout refuser', close: 'Fermer', more: 'Confidentialité' },
-  es: { text: 'Las cookies opcionales permanecen desactivadas hasta que elijas. Cambia tus preferencias aquí cuando quieras.', analytics: 'Medición de audiencia (Google Analytics)', ads: 'Medición publicitaria (Meta)', save: 'Guardar', refuse: 'Rechazar todo', close: 'Cerrar', more: 'Privacidad' },
+  en: { ask: 'May we use Google Analytics cookies to measure visits and improve the site?', accept: 'Accept', decline: 'Refuse', text: 'Optional cookies stay off until you choose. Change your preferences here at any time.', analytics: 'Audience measurement (Google Analytics)', ads: 'Advertising measurement (Meta)', save: 'Save', refuse: 'Refuse all', close: 'Close', more: 'Privacy policy' },
+  fr: { ask: 'Acceptez-vous les cookies Google Analytics, pour mesurer l’audience du site et l’améliorer ?', accept: 'Accepter', decline: 'Refuser', text: 'Les cookies facultatifs restent désactivés sans votre accord. Modifiez vos choix ici à tout moment.', analytics: 'Mesure d’audience (Google Analytics)', ads: 'Mesure publicitaire (Meta)', save: 'Enregistrer', refuse: 'Tout refuser', close: 'Fermer', more: 'Confidentialité' },
+  es: { ask: '¿Aceptas las cookies de Google Analytics para medir la audiencia del sitio y mejorarlo?', accept: 'Aceptar', decline: 'Rechazar', text: 'Las cookies opcionales permanecen desactivadas hasta que elijas. Cambia tus preferencias aquí cuando quieras.', analytics: 'Medición de audiencia (Google Analytics)', ads: 'Medición publicitaria (Meta)', save: 'Guardar', refuse: 'Rechazar todo', close: 'Cerrar', more: 'Privacidad' },
 };
 
+// Next.js replaces the title just after the address changes, so the page view
+// waits for the new one. A visitor who moves on first cancels the pending view.
+let pageViewTimer;
+function sendPageView(pathname, attempt = 0) {
+  clearTimeout(pageViewTimer);
+  pageViewTimer = setTimeout(() => {
+    if (window.location.pathname !== pathname || window[`ga-disable-${GA_ID}`]) return;
+    if (!document.title && attempt < 10) { sendPageView(pathname, attempt + 1); return; }
+    window.gtag('event', 'page_view', {
+      page_location: analyticsLocation({ origin: window.location.origin, pathname, search: window.location.search }),
+      page_referrer: analyticsReferrer(document.referrer, window.location.origin),
+      page_title: document.title,
+    });
+  }, 300);
+}
+
 function syncAnalytics(pathname) {
+  clearTimeout(pageViewTimer);
   let granted = false;
   try { granted = localStorage.getItem('folde-consent') === 'granted'; } catch {}
   window[`ga-disable-${GA_ID}`] = !granted || !isTrackingPage(pathname);
@@ -35,7 +55,7 @@ function syncAnalytics(pathname) {
     document.head.appendChild(script);
   }
   window.gtag('consent', 'update', { analytics_storage: 'granted' });
-  window.gtag('event', 'page_view', { page_location: window.location.origin + pathname, page_referrer: '', page_title: 'FOLDÈ Wedding' });
+  sendPageView(pathname);
 }
 
 export default function CookieConsent() {
@@ -43,15 +63,24 @@ export default function CookieConsent() {
   const locale = pathname.startsWith('/fr') ? 'fr' : pathname.startsWith('/es') ? 'es' : 'en';
   const t = COPY[locale];
   const [open, setOpen] = useState(false);
+  const [ask, setAsk] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [ads, setAds] = useState(false);
   useEffect(() => { syncAnalytics(pathname); }, [pathname]);
+  useEffect(() => {
+    // Without storage the answer could not be remembered, so nothing is asked.
+    const timer = setTimeout(() => {
+      try { setAsk(shouldAskConsent(pathname, localStorage.getItem('folde-consent'))); } catch { setAsk(false); }
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [pathname]);
   useEffect(() => {
     const reopen = () => {
       try {
         setAnalytics(localStorage.getItem('folde-consent') === 'granted');
         setAds(localStorage.getItem(ADS_KEY) === 'granted' && navigator.globalPrivacyControl !== true);
       } catch {}
+      setAsk(false);
       setOpen(true);
     };
     window.addEventListener(OPEN_EVENT, reopen);
@@ -73,7 +102,21 @@ export default function CookieConsent() {
     syncAnalytics(pathname);
     window.dispatchEvent(new Event(CONSENT_EVENT));
     setOpen(false);
+    setAsk(false);
   };
+  // The banner is only about analytics: an earlier advertising choice is kept.
+  const answer = (allowAnalytics) => {
+    let allowAds = false;
+    try { allowAds = allowAnalytics && localStorage.getItem(ADS_KEY) === 'granted'; } catch {}
+    save(allowAnalytics, allowAds);
+  };
+  if (!open && ask) return <section role="region" aria-label="Cookies" className={styles.banner}>
+    <p>{t.ask} <Link href={pagePath(locale, 'privacy')}>{t.more}</Link></p>
+    <div>
+      <button type="button" onClick={() => answer(false)}>{t.decline}</button>
+      <button type="button" onClick={() => answer(true)}>{t.accept}</button>
+    </div>
+  </section>;
   if (!open) return null;
   return <section aria-label="Cookies" style={{ maxWidth: 520, margin: '1rem auto', padding: '1rem', color: '#3d2b1f', background: '#fffaf4', borderRadius: 12, fontSize: '0.85rem' }}>
     <p>{t.text} <Link href={pagePath(locale, 'privacy')}>{t.more}</Link></p>

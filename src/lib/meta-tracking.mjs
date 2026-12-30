@@ -12,7 +12,7 @@ export function readCookie(header, name) {
 export function isTrackingPage(path = '') {
   const page = path.replace(/^\/(fr|es)(?=\/|$)/, '') || '/';
   if (/^\/(invite|dashboard|guest-gallery|guest-upload|api)(\/|$)/.test(page)) return false;
-  return page === '/' || /^\/(blog|checkout|success|collections|modeles-faire-part|plantillas-invitaciones|packages|tarifs|precios|approach|notre-methode|como-trabajamos|story|notre-histoire|nuestra-historia|privacy|confidentialite|privacidad|legal|mentions-legales|aviso-legal|terms|cgv|condiciones|faire-part-mariage-numerique|invitaciones-de-boda-digitales|kissing-couple-wedding-invitation)(\/|$)/.test(page);
+  return page === '/' || /^\/(blog|checkout|success|collections|modeles-faire-part|plantillas-invitaciones|packages|tarifs|precios|approach|notre-methode|como-trabajamos|story|notre-histoire|nuestra-historia|privacy|confidentialite|privacidad|legal|mentions-legales|aviso-legal|terms|cgv|condiciones|faire-part-mariage-numerique|invitaciones-de-boda-digitales|kissing-couple-wedding-invitation|affiliates|affiliation|afiliados)(\/|$)/.test(page);
 }
 
 export function hasAdsConsent() {

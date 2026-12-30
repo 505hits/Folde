@@ -1,0 +1,30 @@
+import { isTrackingPage } from './meta-tracking.mjs';
+
+// What Google Analytics may know about a page: its path, campaign tags and the
+// site the visitor came from. Any other parameter (resume links, session ids)
+// can hold private invitation choices and is dropped.
+const CAMPAIGN = /^utm_(source|medium|campaign|content|term)$/;
+
+export function analyticsLocation({ origin, pathname, search = '' }) {
+  const kept = new URLSearchParams();
+  for (const [key, value] of new URLSearchParams(search)) {
+    if (CAMPAIGN.test(key) && /^[\w.\-+ ]{1,100}$/.test(value)) kept.append(key, value);
+  }
+  const query = kept.toString();
+  return `${origin}${pathname}${query ? `?${query}` : ''}`;
+}
+
+// Only the referring site, never the full address of its page.
+export function analyticsReferrer(referrer, origin) {
+  try {
+    const url = new URL(referrer);
+    return /^https?:$/.test(url.protocol) && url.origin !== origin ? `${url.origin}/` : '';
+  } catch { return ''; }
+}
+
+// The banner asks once, on public pages only. Payment pages stay clear so it
+// never covers their fixed buttons.
+export function shouldAskConsent(pathname, choice) {
+  if (choice === 'granted' || choice === 'denied' || !isTrackingPage(pathname)) return false;
+  return !/^\/(?:(?:fr|es)\/)?(checkout|success|packages|tarifs|precios)(\/|$)/.test(pathname);
+}

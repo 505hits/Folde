@@ -1,8 +1,9 @@
 # Meta measurement
 
-All optional measurement stays off without consent. There is no automatic
-cookie banner or language suggestion. Cookies in the footer opens inline
-preferences with independent analytics and advertising choices. Existing GA
+All optional measurement stays off without consent. A small banner asks once
+about Google Analytics only (not on checkout, success or pricing pages); it
+never grants Meta. There is no language suggestion. Cookies in the footer opens
+inline preferences with independent analytics and advertising choices. Existing GA
 consent never opts anyone into Meta. Header language links are unchanged.
 
 Set these deployment variables after creating the Meta dataset:
