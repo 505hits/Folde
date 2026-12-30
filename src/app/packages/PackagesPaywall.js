@@ -230,7 +230,6 @@ export default function PackagesPaywall({ locale = "en" }) {
             <p>{copy.eyebrow}</p>
             <h1 id="packages-title">{copy.title}</h1>
             <span>{copy.intro}</span>
-            <p className={styles.launchPriceNote}>{copy.launch}</p>
           </header>
 
           <div className={styles.planGrid} role="radiogroup" aria-label={copy.title}>
@@ -249,8 +248,6 @@ export default function PackagesPaywall({ locale = "en" }) {
                     </span>
                   </span>
                   <span className={styles.features}>{planCopy.features.map((feature) => <span key={feature}><i>✓</i>{feature}</span>)}</span>
-                  {active && <span className={styles.selectedLabel}>{copy.selected}</span>}
-                  {plan.id === "standard" && <span className={styles.launchLabel}>{copy.launch}</span>}
                 </button>
               );
             })}
