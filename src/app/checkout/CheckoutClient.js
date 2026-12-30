@@ -691,14 +691,14 @@ function CheckoutContent({ locale = "en" }) {
       showGifts: true,
     },
     gallery: [
-      "/images/couple_beach_sunset_1782995185709.png",
-      "/images/couple_elegant_dinner_1782995195329.png",
-      "/images/couple_forest_walk_1782995203954.png",
-      "/images/couple_cafe_smile_1782995212728.png",
+      "/images/couple_beach_sunset_1782995185709.webp",
+      "/images/couple_elegant_dinner_1782995195329.webp",
+      "/images/couple_forest_walk_1782995203954.webp",
+      "/images/couple_cafe_smile_1782995212728.webp",
     ],
     guestGallery: [
-      "/images/couple_cafe_smile_1782995212728.png",
-      "/images/couple_beach_sunset_1782995185709.png",
+      "/images/couple_cafe_smile_1782995212728.webp",
+      "/images/couple_beach_sunset_1782995185709.webp",
     ],
     images: {},
   }), [locale, debouncedAccount.name, debouncedAccount.partnerName, debouncedPreviewDate, debouncedPreviewVenue, debouncedPreviewStoryTitle, debouncedPreviewStoryText, invitationDetails, selectedTheme, selectedEnvelope, selectedHeroVideo]);
@@ -709,19 +709,27 @@ function CheckoutContent({ locale = "en" }) {
     return () => window.clearTimeout(timer);
   }, [desktopPreviewStage]);
 
+  const stopDesktop = (reason, message) => {
+    track('funnel_error', { funnel: 'create_invitation', device: 'desktop', step_name: desktopPreviewStage === 'email' ? 'account' : 'design', reason });
+    setAuthError(message);
+  };
   const handleNextStep = async () => {
     setAuthError('');
     if (step === 1) {
       if (!INTROLESS_IDS.has(selectedTheme) && !selectedEnvelope) {
-        setAuthError('Please select an envelope animation to continue.');
+        stopDesktop('envelope_missing', interfaceText(locale, 'Please select an envelope animation to continue.'));
         return;
       }
       if (!INTROLESS_IDS.has(selectedTheme) && !selectedHeroVideo) {
-        setAuthError('Please select a hero theme video to continue.');
+        stopDesktop('cover_missing', interfaceText(locale, 'Please select a hero theme video to continue.'));
         return;
       }
       if (!account.name.trim() || !account.partnerName.trim()) {
-        setAuthError('Please enter both names to continue.');
+        stopDesktop('names_missing', locale === 'fr' ? 'Indiquez vos deux prénoms pour continuer.' : locale === 'es' ? 'Indicad vuestros dos nombres para continuar.' : 'Please enter both names to continue.');
+        // The name fields sit below the design choices: bring the empty one into view.
+        const missing = document.querySelectorAll('.checkout-grid input[type=text]')[account.name.trim() ? 1 : 0];
+        missing?.scrollIntoView({ block: 'center' });
+        missing?.focus({ preventScroll: true });
         return;
       }
       document.activeElement?.blur?.();
@@ -1265,9 +1273,9 @@ function CheckoutContent({ locale = "en" }) {
     const submitDesktopPreview = async (event) => {
       event.preventDefault();
       setAuthError('');
-      if (!isEmail(account.email)) return setAuthError(passwordCopy(locale).invalidEmail);
+      if (!isEmail(account.email)) return stopDesktop('email_invalid', passwordCopy(locale).invalidEmail);
       if (!currentUser && !desktopPasswordStep) { setDesktopPasswordStep(true); return; }
-      if (!currentUser && desktopPassword.length < MIN_PASSWORD_LENGTH) return setAuthError(passwordCopy(locale).short);
+      if (!currentUser && desktopPassword.length < MIN_PASSWORD_LENGTH) return stopDesktop('password_short', passwordCopy(locale).short);
       setDesktopSaving(true);
       try { await completeMobileFunnel(account.email.trim(), desktopPassword); }
       catch (error) { setAuthError(error?.message || passwordCopy(locale).short); }
@@ -2309,8 +2317,8 @@ function CheckoutContent({ locale = "en" }) {
           <div className="checkout-bottom-bar-inner">
             <div style={{ display: 'flex', gap: '0.5rem', width: '100%', maxWidth: '600px' }}>
               <button onClick={handleBack} className="checkout-back-btn" aria-label="Back">←</button>
-              <button onClick={handleNextStep} className="checkout-main-btn" disabled={paymentProcessing || desktopSaving}>
-                <span className="checkout-btn-text">{step === 1 ? 'CONTINUE TO PACKAGES →' : step === 2 ? 'CONTINUE TO PAYMENT →' : (paymentProcessing ? 'PROCESSING...' : 'PAY & START')}</span>
+              <button onClick={handleNextStep} className="checkout-main-btn" style={step === 1 ? { justifyContent: 'center' } : undefined} disabled={paymentProcessing || desktopSaving}>
+                <span className="checkout-btn-text">{step === 1 ? (locale === 'fr' ? 'CONTINUER →' : locale === 'es' ? 'CONTINUAR →' : 'CONTINUE →') : step === 2 ? 'CONTINUE TO PAYMENT →' : (paymentProcessing ? 'PROCESSING...' : 'PAY & START')}</span>
                 {step !== 1 && <div className="checkout-btn-price">
                   {originalTotal > total && (
                     <span className="checkout-old-price">{originalTotal}$</span>
@@ -2319,13 +2327,13 @@ function CheckoutContent({ locale = "en" }) {
                 </div>}
               </button>
             </div>
-            <div className="checkout-pay-badge">
+            {step !== 1 && <div className="checkout-pay-badge">
               <span>1 tap with</span>
               <div style={{ display: 'flex', gap: '4px' }}>
                 <span className="pay-chip pay-chip-apple">Pay</span>
                 <span className="pay-chip pay-chip-google">G Pay</span>
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       )}

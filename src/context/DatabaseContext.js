@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useCallback, useRef } from 
 import { createWeddingWriter } from '@/lib/wedding-writer.mjs';
 import { weddingRequest } from "@/lib/wedding-client";
 import { supabase } from "@/lib/supabase";
-import { trackAuth } from "@/lib/analytics";
+import { track, trackAuth } from "@/lib/analytics";
 
 const DatabaseContext = createContext();
 export const MIN_PASSWORD_LENGTH = 5;
@@ -94,7 +94,14 @@ export function DatabaseProvider({ children }) {
     }
   };
 
+  const trackedSignInOrCreate = async (...args) => {
+    track('auth_start', { method: 'email' });
+    const result = await signInOrCreate(...args);
+    if (!result.success) track('auth_error', { method: 'email', reason: result.code || 'error' });
+    return result;
+  };
   const loginWithGoogle = async (returnPath) => {
+    track('auth_start', { method: 'google' });
     try {
       const origin = typeof window !== 'undefined' ? window.location.origin : '';
       const current = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/dashboard';
@@ -107,6 +114,7 @@ export function DatabaseProvider({ children }) {
         }
       });
       if (error) {
+        track('auth_error', { method: 'google', reason: 'start_failed' });
         return { success: false, error: error.message };
       }
       return { success: true, data };
@@ -281,7 +289,7 @@ export function DatabaseProvider({ children }) {
   return (
     <DatabaseContext.Provider value={{
       // Auth
-      currentUser, users, register, login, signInOrCreate, loginWithGoogle, logout,
+      currentUser, users, register, login, signInOrCreate: trackedSignInOrCreate, loginWithGoogle, logout,
       // Orders
       orders, setOrders, createOrder, updateOrderStatus, saveOrderDetails, publishOrderDetails, fetchOrders, mediaUploads, setMediaUploads,
       // Guests

@@ -132,7 +132,7 @@ const DressCodeSection = ({ t, copy, accentColor }) => {
 
       <AnimatedSection type="zoom">
         <div style={{ position: 'relative', width: '100%', maxWidth: '380px', margin: '0 auto', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 15px 35px rgba(0,0,0,0.1)' }}>
-          <img src={t.dressCode?.image || "/images/dress_code_floral.png"} alt={copy.dressCodeInspiration} style={{ width: '100%', height: 'auto', display: 'block', transition: 'transform 0.5s ease' }}
+          <img src={t.dressCode?.image || "/images/dress_code_floral.webp"} alt={copy.dressCodeInspiration} style={{ width: '100%', height: 'auto', display: 'block', transition: 'transform 0.5s ease' }}
             onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.03)'}
             onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
           />
@@ -559,10 +559,10 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
   const sounds = t.sounds || {};
   const gallery = t.gallery || [];
   const previewGuestGallery = [
-    "/images/couple_beach_sunset_1782995185709.png",
-    "/images/couple_elegant_dinner_1782995195329.png",
-    "/images/couple_forest_walk_1782995203954.png",
-    "/images/couple_cafe_smile_1782995212728.png"
+    "/images/couple_beach_sunset_1782995185709.webp",
+    "/images/couple_elegant_dinner_1782995195329.webp",
+    "/images/couple_forest_walk_1782995203954.webp",
+    "/images/couple_cafe_smile_1782995212728.webp"
   ];
   const savedGuestGallery = t.guestGallery && t.guestGallery.length > 0
     ? t.guestGallery
@@ -642,10 +642,10 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
     },
   };
   const defaultGallery = [
-    "/images/couple_beach_sunset_1782995185709.png",
-    "/images/couple_elegant_dinner_1782995195329.png",
-    "/images/couple_forest_walk_1782995203954.png",
-    "/images/couple_cafe_smile_1782995212728.png"
+    "/images/couple_beach_sunset_1782995185709.webp",
+    "/images/couple_elegant_dinner_1782995195329.webp",
+    "/images/couple_forest_walk_1782995203954.webp",
+    "/images/couple_cafe_smile_1782995212728.webp"
   ];
   const signatureCtx = SignatureBody ? {
     t, copy, labels, lang: data?.language || 'en', themeId, music,
@@ -1076,10 +1076,10 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
             </AnimatedSection>
 
             <GalleryCoverflow images={gallery && gallery.length > 0 ? gallery : [
-              "/images/couple_beach_sunset_1782995185709.png",
-              "/images/couple_elegant_dinner_1782995195329.png",
-              "/images/couple_forest_walk_1782995203954.png",
-              "/images/couple_cafe_smile_1782995212728.png"
+              "/images/couple_beach_sunset_1782995185709.webp",
+              "/images/couple_elegant_dinner_1782995195329.webp",
+              "/images/couple_forest_walk_1782995203954.webp",
+              "/images/couple_cafe_smile_1782995212728.webp"
             ]} />
           </section>
         )}

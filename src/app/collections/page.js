@@ -145,7 +145,7 @@ export default function Templates({ locale = 'en' }) {
         .tpl-poster-names em { font-style: normal; margin: 0 0.25em; font-size: 0.85em; }
         .tpl-popular.tpl-signature { left: 12px; right: auto; background: linear-gradient(105deg, #3d2b1f, #8a6a3f 50%, #3d2b1f); background-size: 200% 100%; animation: tplShine 4s linear infinite; }
         @keyframes tplShine { to { background-position: -200% 0; } }
-        .tpl-popular { position: absolute; top: 12px; right: 12px; background: #b08968; color: #fff; font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 6px; z-index: 2; letter-spacing: 0.5px; }
+        .tpl-popular { position: absolute; top: 12px; left: 12px; background: #b08968; color: #fff; font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 6px; z-index: 2; letter-spacing: 0.5px; }
         .tpl-preview-btn { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.85); backdrop-filter: blur(4px); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; z-index: 2; }
         @media (max-width: 900px) { .tpl-grid { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; } }
         @media (max-width: 550px) { .tpl-grid { grid-template-columns: 1fr; gap: 1rem; } }
@@ -209,7 +209,7 @@ export default function Templates({ locale = 'en' }) {
                   <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', borderRadius: '16px', overflow: 'hidden', WebkitMaskImage: '-webkit-radial-gradient(white, black)', maskImage: 'radial-gradient(white, black)', WebkitBackfaceVisibility: 'hidden', backfaceVisibility: 'hidden', transform: 'translateZ(0)' }}>
                     {t.signature ? (
                       <div className="tpl-poster" style={{ '--tpl-color': t.color }}>
-                        {t.id === 'photobooth' && <img src="/images/couple_beach_sunset_1782995185709.png" alt="" className="tpl-poster-photo" />}
+                        {t.id === 'photobooth' && <img src="/images/couple_beach_sunset_1782995185709.webp" alt="" className="tpl-poster-photo" />}
                         <img src={t.thumb} alt="" loading="lazy" className={t.thumbFit === 'cover' ? 'tpl-poster-cover' : 'tpl-poster-contain'} />
                         <span className="tpl-poster-names">{t.partner1}<em>&amp;</em>{t.partner2}</span>
                       </div>

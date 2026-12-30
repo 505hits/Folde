@@ -180,6 +180,7 @@ export default function PackagesPaywall({ locale = "en" }) {
 
   const startStripeCheckout = async () => {
     if (paymentLoading) return;
+    track('paywall_cta_click', { plan: planItem(selected.checkoutId).item_id, value: selectedPrice, currency: CURRENCY });
     setPaymentLoading(true);
     setPaymentError("");
     try {
@@ -199,6 +200,7 @@ export default function PackagesPaywall({ locale = "en" }) {
       if (!result.clientSecret || !result.sessionId) throw new Error("Secure payment is temporarily unavailable.");
       setEmbeddedCheckout(result);
     } catch (error) {
+      track('checkout_error', { checkout_type: 'embedded', reason: 'session_failed' });
       setPaymentError(error.message || "Unable to open secure checkout.");
     } finally {
       setPaymentLoading(false);
@@ -215,6 +217,7 @@ export default function PackagesPaywall({ locale = "en" }) {
       trackCheckout('hosted', result.sessionId);
       window.location.assign(result.url);
     } catch (error) {
+      track('checkout_error', { checkout_type: 'hosted', reason: 'session_failed' });
       setPaymentError(error.message || "Unable to open Stripe Checkout.");
       setPaymentLoading(false);
     }
@@ -222,8 +225,8 @@ export default function PackagesPaywall({ locale = "en" }) {
 
   return (
     <div className={styles.page}>
-      {needsAuth && <CheckoutAuth locale={locale} onClose={() => setNeedsAuth(false)} onReady={() => { setNeedsAuth(false); return startStripeCheckout(); }} />}
-      {showPaymentSheet && <StripeCheckoutSheet locale={locale} planName={selectedCopy.name} amount={selectedPrice} clientSecret={embeddedCheckout?.clientSecret} sessionId={embeddedCheckout?.sessionId} returnUrl={embeddedCheckout?.returnUrl} onClose={() => setShowPaymentSheet(false)} onFallback={startHostedCheckout} paymentError={paymentError} invitationNames={`${previewData.partner1} & ${previewData.partner2}`} />}
+      {needsAuth && <CheckoutAuth locale={locale} onClose={() => { track('paywall_sign_in_closed'); setNeedsAuth(false); }} onReady={() => { setNeedsAuth(false); return startStripeCheckout(); }} />}
+      {showPaymentSheet && <StripeCheckoutSheet locale={locale} planName={selectedCopy.name} amount={selectedPrice} clientSecret={embeddedCheckout?.clientSecret} sessionId={embeddedCheckout?.sessionId} returnUrl={embeddedCheckout?.returnUrl} onClose={() => { track('checkout_closed', { plan: planItem(selected.checkoutId).item_id, had_error: Boolean(paymentError) }); setShowPaymentSheet(false); }} onFallback={startHostedCheckout} paymentError={paymentError} invitationNames={`${previewData.partner1} & ${previewData.partner2}`} />}
       <section className={styles.paywall} aria-labelledby="packages-title">
         <div className={styles.content}>
           <header className={styles.heading}>

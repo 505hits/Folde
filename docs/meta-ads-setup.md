@@ -31,6 +31,10 @@ produce server Purchase events. Pixel and CAPI share purchase_<session_id>.
 Value and currency come from Stripe, never the browser. UTM source, medium,
 campaign, content and term are retained in Stripe metadata only with ad consent.
 
+Blocking points, GA4 only: funnel_error (reason), auth_start, auth_error,
+paywall_cta_click, checkout_closed, checkout_error, payment_failed, cta_click
+(target and page area) and scroll_depth. Meta also receives AddPaymentInfo.
+
 No tracking on guest invitations, unknown couple slugs, guest uploads, galleries
 or dashboard. No names, emails, dates, venues or guest data are sent to Meta.
 Auto-configuration is disabled on Pixel. Resume links containing private

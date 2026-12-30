@@ -195,22 +195,28 @@ export default function MobileInvitationFunnel({
     return () => window.clearTimeout(timer);
   }, [building, screen]);
 
+  // Names what stopped the couple, never what they typed.
+  const stop = (reason, message) => {
+    track('funnel_error', { funnel: 'create_invitation', device: 'mobile', step_number: position, reason });
+    setError(message);
+  };
+
   const validateAndContinue = async () => {
     document.activeElement?.blur?.();
     setError("");
-    if (screen === 1 && (!account.name.trim() || !account.partnerName.trim())) return setError(copy.errorNames);
-    if (screen === 1 && !previewDate) return setError(copy.errorDate);
+    if (screen === 1 && (!account.name.trim() || !account.partnerName.trim())) return stop('names_missing', copy.errorNames);
+    if (screen === 1 && !previewDate) return stop('date_missing', copy.errorDate);
     if (screen === 1) track('start_customization');
     if (screen === 5 || (signedIn && screen === lastDesign)) {
-      if (!signedIn && !isEmail(account.email)) return setError(copy.errorEmail);
+      if (!signedIn && !isEmail(account.email)) return stop('email_invalid', copy.errorEmail);
       if (!signedIn && !passwordStep) { setPasswordStep(true); return; }
-      if (!signedIn && password.length < MIN_PASSWORD_LENGTH) return setError(pw.short);
+      if (!signedIn && password.length < MIN_PASSWORD_LENGTH) return stop('password_short', pw.short);
       setSubmitting(true);
       try {
         await onComplete(account.email.trim(), signedIn ? undefined : password);
       } catch (saveError) {
         console.warn("Preview save failed.", saveError);
-        setError(signedIn ? copy.saveError : (saveError?.message || pw.short));
+        stop('account_or_save_failed', signedIn ? copy.saveError : (saveError?.message || pw.short));
       } finally {
         setSubmitting(false);
       }

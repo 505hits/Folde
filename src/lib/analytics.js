@@ -37,6 +37,7 @@ export function track(event, params = {}, key) {
     if (hasAdsConsent()) once('meta', key, () => {
       if (event === 'sign_up') return trackMeta('CompleteRegistration');
       if (event === 'begin_checkout') return trackMeta('InitiateCheckout', { currency: CURRENCY, value: Number(params.value) }, params.event_id);
+      if (event === 'add_payment_info') return trackMeta('AddPaymentInfo', { currency: CURRENCY, value: Number(params.value) }, params.event_id);
       if (event === 'select_item' && params.item_list_id === 'collections') return trackMeta('ViewContent', { content_type: 'product', content_ids: params.items?.map(item => item.item_id).filter(id => /^[\w-]{1,80}$/.test(id)) || [] });
       if (event === 'funnel_step' && params.step_name === 'account') return trackMeta('InvitationPreview');
       if (event === 'start_customization') return trackMeta('CustomizeProduct');

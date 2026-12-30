@@ -18,3 +18,8 @@
 .panel p { margin: 0; }
 .panel a { color: #8a5a35; font-weight: 600; }
 .panel div button { flex: 1; min-height: 44px; border: 1px solid #3d2b1f; border-radius: 999px; background: #3d2b1f; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+/* On phones the main button sits low on the page: ask from the top instead. */
+@media (max-width: 760px) {
+  .banner, .panel { top: 8px; bottom: auto; padding: 0.75rem 0.85rem; font-size: 0.8rem; line-height: 1.4; }
+  .banner p { margin-bottom: 0.55rem; }
+}

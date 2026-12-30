@@ -54,7 +54,7 @@ export function initMetaPixel() {
 export function trackMeta(name, data = {}, eventId) {
   try {
     if (!initMetaPixel()) return false;
-    const standard = ['PageView', 'ViewContent', 'CustomizeProduct', 'Lead', 'CompleteRegistration', 'InitiateCheckout', 'Purchase'];
+    const standard = ['PageView', 'ViewContent', 'CustomizeProduct', 'Lead', 'CompleteRegistration', 'InitiateCheckout', 'AddPaymentInfo', 'Purchase'];
     window.fbq(standard.includes(name) ? 'track' : 'trackCustom', name, data, { eventID: eventId || crypto.randomUUID() });
     return true;
   } catch { return false; } // Measurement must never affect checkout.

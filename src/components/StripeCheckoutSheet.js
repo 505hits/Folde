@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
-import { trackOnce, planItem } from '@/lib/analytics';
+import { track, trackOnce, planItem } from '@/lib/analytics';
 import styles from "./stripe-checkout-sheet.module.css";
 
 const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
@@ -146,17 +146,26 @@ export default function StripeCheckoutSheet({
         confirmRef.current = async expressCheckoutConfirmEvent => {
           if (busyRef.current) return;
           busyRef.current = true; setBusy(true); setError('');
+          const paymentType = expressCheckoutConfirmEvent ? expressCheckoutConfirmEvent.expressPaymentType || expressCheckoutConfirmEvent.paymentType || 'wallet' : 'card';
+          track('add_payment_info', { payment_type: paymentType, currency: 'USD', value: Number(amount), event_id: `payment_${sessionId}`, items: [planItem(planName)] });
           try {
             const confirmation = await result.actions.confirm({ returnUrl, redirect: 'always', ...(expressCheckoutConfirmEvent ? { expressCheckoutConfirmEvent } : {}) });
             if (!alive) return;
-            if (confirmation.type === 'error') setError(confirmation.error.message || t.paymentFailed);
+            if (confirmation.type === 'error') {
+              track('payment_failed', { payment_type: paymentType, reason: String(confirmation.error.code || 'declined').slice(0, 60) });
+              setError(confirmation.error.message || t.paymentFailed);
+            }
             else window.location.assign(returnUrl);
-          } catch { if (alive) setError(t.paymentFailed); }
+          } catch {
+            track('payment_failed', { payment_type: paymentType, reason: 'unexpected' });
+            if (alive) setError(t.paymentFailed);
+          }
           finally { busyRef.current = false; if (alive) setBusy(false); }
         };
         setReady(true);
       } catch (cause) {
         console.error('Unable to mount Stripe payment elements', cause);
+        track('checkout_error', { checkout_type: 'embedded', reason: 'stripe_unavailable' });
         if (alive) setError(t.stripeError);
       }
     };
