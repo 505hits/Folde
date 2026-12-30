@@ -41,7 +41,7 @@ export const templateMedia = {
     "envelope": "https://majestic-template.thedigitalyes.com/assets/intro-video-Dhn3t98e.mp4"
   },
   "thelaceedit": {
-    "hero": "https://savethedate-thelaceedit.thedigitalyes.com/assets/hero-scratch-cover-CwPyg4DV.png",
+    "hero": "https://savethedate-oasisroyale.thedigitalyes.com/__l5e/assets-v1/775de535-0300-4a62-ae3b-dceee4b22ab7/hero-video-compressed.mp4",
     "envelope": "https://savethedate-thelaceedit.thedigitalyes.com/video/envelope-open.mp4"
   },
   "lejardin": {
@@ -49,7 +49,7 @@ export const templateMedia = {
     "envelope": "https://savethedate-lejardin.thedigitalyes.com/video/envelope-open.mp4"
   },
   "lacephotoscratch": {
-    "hero": "https://savethedate-lacephotoscratch.thedigitalyes.com/assets/hero-scratch-cover-reference-CIK32eF4.png",
+    "hero": "https://savethedate-tropical.thedigitalyes.com/__l5e/assets-v1/4689b4cd-298d-4b59-b560-7d443345b459/hero-bg.mp4",
     "envelope": "https://savethedate-lacephotoscratch.thedigitalyes.com/video/envelope-open.mp4"
   },
   "oasisroyale": {

@@ -113,6 +113,7 @@ async function lane({ page, saved, ids }) {
     // Saved with the design, and nothing the couple typed is lost.
     await page.waitForTimeout(700);
     if (saved.current?.themeId !== id) problems.push('design not saved');
+    if (Boolean(saved.current?.sections?.heroScratch) !== Boolean(SCRATCH_CARDS[id])) problems.push('scratch card setting');
     if (saved.current?.time !== '15:45') problems.push('time lost');
     if (saved.current?.partner1 !== 'Zéphyrine') problems.push('names lost');
     report.push([id, name, problems]);
@@ -121,7 +122,9 @@ async function lane({ page, saved, ids }) {
   return report;
 }
 
+let SCRATCH_CARDS;
 (async () => {
+  ({ SCRATCH_CARDS } = await import('../src/lib/scratch-designs.mjs'));
   const browser = await chromium.launch();
   try {
     const first = await open(browser, 0);

@@ -19,11 +19,13 @@ export async function loadRoute(file, db) {
   const affiliateUrl = moduleUrl(await readFile(new URL('../src/lib/affiliate.mjs', import.meta.url), 'utf8'));
   const emailUrl = moduleUrl((await readFile(new URL('../src/lib/affiliate-email.js', import.meta.url), 'utf8')).replaceAll("'@/lib/affiliate.mjs'", JSON.stringify(affiliateUrl)));
   const saleUrl = moduleUrl((await readFile(new URL('../src/lib/affiliate-sale.js', import.meta.url), 'utf8')).replaceAll("'@/lib/server-database'", JSON.stringify(dbUrl)).replaceAll("'@/lib/affiliate.mjs'", JSON.stringify(affiliateUrl)).replaceAll("'@/lib/affiliate-email'", JSON.stringify(emailUrl)));
+  const scratchUrl = moduleUrl(await readFile(new URL('../src/lib/scratch-designs.mjs', import.meta.url), 'utf8'));
   let source = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8');
   source = source.replaceAll("'@/lib/server-database'", JSON.stringify(dbUrl)).replaceAll("'@/lib/seating.mjs'", JSON.stringify(seatingUrl));
   source = source.replaceAll("'@/lib/request-security'", JSON.stringify(securityUrl)).replaceAll("'@/lib/image-file.mjs'", JSON.stringify(imageUrl));
   source = source.replaceAll("'@/lib/ai-access'", JSON.stringify(aiAccessUrl)).replaceAll("'@/lib/ai-credits'", JSON.stringify(creditsUrl)).replaceAll("'next/server'", JSON.stringify(nextUrl));
   source = source.replaceAll("'@/lib/affiliate-sale'", JSON.stringify(saleUrl)).replaceAll("'@/lib/affiliate-email'", JSON.stringify(emailUrl)).replaceAll("'@/lib/affiliate.mjs'", JSON.stringify(affiliateUrl));
+  source = source.replaceAll("'@/lib/scratch-designs.mjs'", JSON.stringify(scratchUrl));
   return import(moduleUrl(`${source}\n// test ${key}`));
 }
 

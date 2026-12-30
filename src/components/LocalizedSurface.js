@@ -268,6 +268,7 @@ const rows = [
   ["Website Sections & Visibility", "Sections et visibilité du site", "Secciones y visibilidad del sitio"],
   ["Interactive Location Map", "Carte interactive du lieu", "Mapa interactivo del lugar"],
   ["Schedule & Timeline", "Programme et déroulé", "Programa y horarios"],
+  ["Scratch card over your names", "Carte à gratter sur vos prénoms", "Tarjeta para rascar sobre vuestros nombres"],
   ["Wedding Menu", "Menu du mariage", "Menú de la boda"],
   ["Accommodations & Hotels", "Hébergements et hôtels", "Alojamiento y hoteles"],
   ["Dress Code", "Code vestimentaire", "Código de vestimenta"],

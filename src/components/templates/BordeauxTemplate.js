@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Hls from 'hls.js';
 import { useDatabase } from '@/context/DatabaseContext';
 import ScratchCanvas from '../ScratchCanvas';
+import { SCRATCH_CARDS } from '@/lib/scratch-designs.mjs';
 import ScratchReveal from '../ScratchReveal';
 import { localizedSignature, weddingDateLabel, weddingCalendarDate, templateCopy, localizedStockLabel } from '@/lib/template-copy.mjs';
 import FlipCountdown from '../FlipCountdown';
@@ -806,9 +807,11 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
             <audio src={sounds.intro} autoPlay loop />
           )}
           {/* Scratch Overlay */}
-          {images.scratchCover && (
+          {sections.heroScratch && SCRATCH_CARDS[themeId] && (
             <ScratchCanvas
-              coverImage={images.scratchCover}
+              tone={SCRATCH_CARDS[themeId]}
+              language={data?.language}
+              buttonLabel={copy.scratchButton}
               onComplete={() => {
                 if (audioRef.current && !isPlayingAudio) {
                   audioRef.current.play().catch(e => console.log("Audio play failed", e));

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DESIGNS, designDescription, designMeta, relatedDesigns } from '../src/lib/design-catalog.mjs';
 import { unusedWording } from '../src/lib/signature-catalog.mjs';
+import { withScratchCard } from '../src/lib/scratch-designs.mjs';
 import { templateMedia } from '../src/lib/template-catalog.mjs';
 import { equivalentPath, localizeHref } from '../src/lib/routes.mjs';
 
@@ -31,4 +32,10 @@ test('design pages are linked between languages', () => {
 test('the editor only hides wording an illustrated design does not show', () => {
   assert.deepEqual(unusedWording('rosas'), []);
   assert.deepEqual(unusedWording('nacre'), ['storyOrnament']);
+});
+test('only new choices of a scratch design get the card; other settings are kept', () => {
+  assert.deepEqual(withScratchCard({ sections: { showMenu: false } }, 'photoscratch').sections, { showMenu: false, heroScratch: true });
+  assert.equal(withScratchCard({ sections: { heroScratch: true } }, 'rosas').sections.heroScratch, false);
+  const plain = { partner1: 'Anne' };
+  assert.equal(withScratchCard(plain, 'rosas'), plain);
 });

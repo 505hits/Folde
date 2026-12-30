@@ -6,6 +6,7 @@
 import Link from 'next/link';
 import BordeauxTemplate from './templates/BordeauxTemplate';
 import { demoOf, designById, designDescription, designTag, relatedDesigns, upcomingDate } from '@/lib/design-catalog.mjs';
+import { SCRATCH_CARDS } from '@/lib/scratch-designs.mjs';
 import { designPath, localizeHref, pagePath } from '@/lib/routes.mjs';
 import s from './design-page.module.css';
 
@@ -41,7 +42,7 @@ export default function DesignPage({ id, locale = 'en' }) {
             videos: { envelope: demo.envelope, hero: demo.isImage ? null : demo.video },
             images: { hero: demo.isImage ? demo.video : null },
             sounds: { bgMusic: demo.bgMusic || null },
-            sections: { showIntro: true, showVenue: true, showSchedule: true, showBoardingPass: false, showRSVP: true, showGallery: true },
+            sections: { showIntro: true, showVenue: true, showSchedule: true, showBoardingPass: false, showRSVP: true, showGallery: true, heroScratch: Boolean(SCRATCH_CARDS[id]) },
           }}
         />
         </div>

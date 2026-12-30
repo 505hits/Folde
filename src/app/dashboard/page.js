@@ -17,6 +17,7 @@ import { dashboardLocale } from '@/lib/dashboard-locale.mjs';
 import { selectHero } from '@/lib/wedding-media.mjs';
 import MediaThumbnail from '@/components/MediaThumbnail';
 import { templateMedia } from '@/lib/template-catalog.mjs';
+import { SCRATCH_CARDS, withScratchCard } from "@/lib/scratch-designs.mjs";
 import { SIGNATURE_TEMPLATES, INTROLESS_IDS, unusedWording } from '@/lib/signature-catalog.mjs';
 import { InvitationOverview, EditorNav, TemplatePicker } from './DashboardGuide';
 import ReviewPrompt from './ReviewPrompt';
@@ -1715,7 +1716,7 @@ function InvitationTab({ eventInfo, slug, setEventInfo, allEventInfo, selectedTh
   const applyTemplate = (selected) => {
     const template = {...selected,...(templateMedia[selected.id] || {})};
     const updated = selectHero({
-      ...localRef.current,
+      ...withScratchCard(localRef.current, selected.id),
       themeId: template.id,
       videos: {
         ...(localRef.current.videos || {}),
@@ -1776,9 +1777,10 @@ function InvitationTab({ eventInfo, slug, setEventInfo, allEventInfo, selectedTh
             { key: 'showGallery', label: 'Memories (Photo Slider)' },
             { key: 'showGifts', label: 'Gift Message' },
             { key: 'showRSVP', label: 'RSVP Form' },
-            { key: 'showGuestGallery', label: 'Guest Photo Gallery' }
+            { key: 'showGuestGallery', label: 'Guest Photo Gallery' },
+            ...(SCRATCH_CARDS[local.themeId || selectedTheme] ? [{ key: 'heroScratch', label: 'Scratch card over your names', optIn: true }] : [])
           ].map(sec => {
-            const isVisible = local.sections?.[sec.key] !== false;
+            const isVisible = sec.optIn ? local.sections?.[sec.key] === true : local.sections?.[sec.key] !== false;
             return (
               <label
                 key={sec.key}
