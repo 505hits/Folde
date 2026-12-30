@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useAfterFirstPaint } from "@/components/AfterFirstPaint";
 import styles from "./affiliates.module.css";
 
 // Plays a muted reel only while it is on screen; nothing is downloaded until then.
 export default function ReelPlayer({ reel, decorative = false }) {
   const ref = useRef(null);
+  const [ready] = useAfterFirstPaint(ref);
   useEffect(() => {
     const video = ref.current;
     if (!video || typeof IntersectionObserver === "undefined") return;
@@ -23,7 +25,7 @@ export default function ReelPlayer({ reel, decorative = false }) {
       ref={ref}
       className={styles.video}
       src={reel.src}
-      poster={reel.poster}
+      poster={ready || decorative ? reel.poster : undefined}
       muted
       loop
       playsInline

@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, useEffect } from "react";
 import styles from "@/app/page.module.css";
-import BordeauxTemplate from "@/components/templates/BordeauxTemplate";
-import TemplateHeroPreview from "@/components/TemplateHeroPreview";
+import dynamic from "next/dynamic";
+import AfterFirstPaint from "@/components/AfterFirstPaint";
 import { translateFr } from "@/lib/fr-ui";
 import { localizeHref, pagePath } from "@/lib/routes.mjs";
 import { track } from "@/lib/analytics";
@@ -62,6 +62,14 @@ const orderedCarouselItems = [...carouselItems].sort((a, b) => {
   const bIndex = FEATURED_TEMPLATE_NAMES.indexOf(b.name);
   return (aIndex === -1 ? FEATURED_TEMPLATE_NAMES.length : aIndex) - (bIndex === -1 ? FEATURED_TEMPLATE_NAMES.length : bIndex);
 });
+
+// The live previews and their media load after the page itself is on screen.
+const BordeauxTemplate = dynamic(() => import("@/components/templates/BordeauxTemplate"), { ssr: false, loading: () => HERO_COVER });
+const TemplateHeroPreview = dynamic(() => import("@/components/TemplateHeroPreview"), { ssr: false, loading: () => CARD_COVER });
+// Same first frame and background as the envelope each preview opens on.
+const HERO_COVER = <img src="/images/envelope-posters/majestic.webp" alt="" fetchPriority="high" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", background: "#f2eadf", cursor: "pointer" }} />;
+const CARD_COVER = <div style={{ width: "100%", height: "100%", background: "#F7F5F0" }} />;
+const FILL = { width: "100%", height: "100%" };
 
 // Lighter copies of the demo photos, handed to the previews of this page only.
 const DEMO_PHOTOS = ["couple_beach_sunset_1782995185709", "couple_elegant_dinner_1782995195329", "couple_forest_walk_1782995203954", "couple_cafe_smile_1782995212728"].map((name) => `/images/${name}.webp`);
@@ -257,9 +265,10 @@ export default function Home({ locale = 'en' }) {
               <div className={styles.phoneNotch}></div>
               <div className={styles.phoneScreen}>
                 <div className={`${styles.heroTemplateViewport} ${heroEnvelopeDismissed ? styles.heroTemplateReady : ''}`}>
-                  <div className={styles.heroTemplateScale}>
+                  <AfterFirstPaint placeholder={HERO_COVER} style={FILL}>{(tapped) => <div className={styles.heroTemplateScale}>
                     <BordeauxTemplate embedded
                       editMode={false}
+                      autoOpenEnvelope={tapped}
                       autoPlaySimulation={false}
                       heroHeight="988px"
                       envelopeFit="cover"
@@ -281,7 +290,7 @@ export default function Home({ locale = 'en' }) {
                         sections: { showIntro: true, showVenue: true, showSchedule: true, showBoardingPass: false, showRSVP: true, showGallery: true }
                       }}
                     />
-                  </div>
+                  </div>}</AfterFirstPaint>
                 </div>
               </div>
             </div>
@@ -350,6 +359,7 @@ export default function Home({ locale = 'en' }) {
                             </div>
                           </div>
                         ) : (
+                          <AfterFirstPaint placeholder={CARD_COVER} style={FILL}>{() => (
                           <TemplateHeroPreview
                             partner1={item.partner1}
                             partner2={item.partner2}
@@ -362,6 +372,7 @@ export default function Home({ locale = 'en' }) {
                             preloadEnvelopeFrame
                             language={locale}
                           />
+                          )}</AfterFirstPaint>
                         )}
                       </div>
                     </div>
