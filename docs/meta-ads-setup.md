@@ -1,8 +1,8 @@
 # Meta measurement
 
 All optional measurement stays off without consent. A small banner asks once
-about Google Analytics only (not on checkout, success or pricing pages); it
-never grants Meta. There is no language suggestion. Cookies in the footer opens
+(not on checkout, success or pricing pages). It names Google Analytics, and Meta
+too once NEXT_PUBLIC_META_PIXEL_ID is set; Choose accepts them separately. There is no language suggestion. Cookies in the footer opens
 inline preferences with independent analytics and advertising choices. Existing GA
 consent never opts anyone into Meta. Header language links are unchanged.
 
@@ -22,8 +22,8 @@ checkout.session.async_payment_succeeded (existing affiliate events stay intact)
 The webhook must have STRIPE_WEBHOOK_SECRET configured. Tracking failures return
 500 so Stripe retries; the event ID is stable per checkout session.
 
-Browser events: PageView, ViewContent on design selection, StartCustomization
-on continuing creation, InvitationPreview on reaching the account step,
+Browser events: PageView, ViewContent on design selection, CustomizeProduct
+on continuing creation, Lead once the preview is saved, ViewPricing on pricing, InvitationPreview on reaching the account step,
 CompleteRegistration for a new account, InitiateCheckout after payment Elements
 is ready (or a hosted Stripe URL is returned), and Purchase after authenticated
 server verification. Only paid Stripe sessions with checkout-time ad consent

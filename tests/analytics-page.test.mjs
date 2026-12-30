@@ -18,4 +18,7 @@ test('consent is asked once, on public pages, away from payment', () => {
   for (const path of ['/', '/fr', '/blog/article', '/fr/affiliation', '/es/afiliados', '/affiliates']) assert.equal(shouldAskConsent(path, null), true, path);
   for (const path of ['/checkout', '/fr/checkout', '/success', '/packages', '/fr/tarifs', '/es/precios', '/dashboard', '/affiliate-dashboard', '/invite/couple', '/private-couple', '/guest-upload/couple']) assert.equal(shouldAskConsent(path, null), false, path);
   for (const choice of ['granted', 'denied']) assert.equal(shouldAskConsent('/', choice), false, choice);
+  assert.equal(shouldAskConsent('/', 'granted', null, true), true);
+  assert.equal(shouldAskConsent('/', 'granted', 'denied', true), false);
+  assert.equal(shouldAskConsent('/', 'denied', null, true), false);
 });

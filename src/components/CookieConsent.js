@@ -7,27 +7,33 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { pagePath } from '@/lib/routes.mjs';
 import styles from './cookie-consent.module.css';
-import { ADS_COOKIE, ADS_KEY, CONSENT_EVENT, isTrackingPage } from '@/lib/meta-tracking.mjs';
+import { ADS_COOKIE, ADS_KEY, CONSENT_EVENT, isTrackingPage, rememberLanding } from '@/lib/meta-tracking.mjs';
 import { analyticsLocation, analyticsReferrer, shouldAskConsent } from '@/lib/analytics-page.mjs';
 
 export const GA_ID = 'G-G5CB9NQHZL';
+const HAS_ADS = Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID);
 export const OPEN_EVENT = 'folde:cookies';
 const COPY = {
-  en: { ask: 'May we use Google Analytics cookies to measure visits and improve the site?', accept: 'Accept', decline: 'Refuse', text: 'Optional cookies stay off until you choose. Change your preferences here at any time.', analytics: 'Audience measurement (Google Analytics)', ads: 'Advertising measurement (Meta)', save: 'Save', refuse: 'Refuse all', close: 'Close', more: 'Privacy policy' },
-  fr: { ask: 'Acceptez-vous les cookies Google Analytics, pour mesurer l’audience du site et l’améliorer ?', accept: 'Accepter', decline: 'Refuser', text: 'Les cookies facultatifs restent désactivés sans votre accord. Modifiez vos choix ici à tout moment.', analytics: 'Mesure d’audience (Google Analytics)', ads: 'Mesure publicitaire (Meta)', save: 'Enregistrer', refuse: 'Tout refuser', close: 'Fermer', more: 'Confidentialité' },
-  es: { ask: '¿Aceptas las cookies de Google Analytics para medir la audiencia del sitio y mejorarlo?', accept: 'Aceptar', decline: 'Rechazar', text: 'Las cookies opcionales permanecen desactivadas hasta que elijas. Cambia tus preferencias aquí cuando quieras.', analytics: 'Medición de audiencia (Google Analytics)', ads: 'Medición publicitaria (Meta)', save: 'Guardar', refuse: 'Rechazar todo', close: 'Cerrar', more: 'Privacidad' },
+  en: { ask: 'May we use Google Analytics cookies to measure visits and improve the site?', askAds: 'May we use cookies to measure visits (Google Analytics) and the results of our ads (Meta)?', choose: 'Choose', accept: 'Accept', decline: 'Refuse', text: 'Optional cookies stay off until you choose. Change your preferences here at any time.', analytics: 'Audience measurement (Google Analytics)', ads: 'Advertising measurement (Meta)', save: 'Save', refuse: 'Refuse all', close: 'Close', more: 'Privacy policy' },
+  fr: { ask: 'Acceptez-vous les cookies Google Analytics, pour mesurer l’audience du site et l’améliorer ?', askAds: 'Acceptez-vous les cookies qui mesurent l’audience (Google Analytics) et les résultats de nos publicités (Meta) ?', choose: 'Choisir', accept: 'Accepter', decline: 'Refuser', text: 'Les cookies facultatifs restent désactivés sans votre accord. Modifiez vos choix ici à tout moment.', analytics: 'Mesure d’audience (Google Analytics)', ads: 'Mesure publicitaire (Meta)', save: 'Enregistrer', refuse: 'Tout refuser', close: 'Fermer', more: 'Confidentialité' },
+  es: { ask: '¿Aceptas las cookies de Google Analytics para medir la audiencia del sitio y mejorarlo?', askAds: '¿Aceptas las cookies que miden la audiencia (Google Analytics) y los resultados de nuestros anuncios (Meta)?', choose: 'Elegir', accept: 'Aceptar', decline: 'Rechazar', text: 'Las cookies opcionales permanecen desactivadas hasta que elijas. Cambia tus preferencias aquí cuando quieras.', analytics: 'Medición de audiencia (Google Analytics)', ads: 'Medición publicitaria (Meta)', save: 'Guardar', refuse: 'Rechazar todo', close: 'Cerrar', more: 'Privacidad' },
 };
 
 // Next.js replaces the title just after the address changes, so the page view
 // waits for the new one. A visitor who moves on first cancels the pending view.
 let pageViewTimer;
+let landingSent = false;
 function sendPageView(pathname, attempt = 0) {
   clearTimeout(pageViewTimer);
   pageViewTimer = setTimeout(() => {
     if (window.location.pathname !== pathname || window[`ga-disable-${GA_ID}`]) return;
     if (!document.title && attempt < 10) { sendPageView(pathname, attempt + 1); return; }
+    // The first view carries the campaign the visitor arrived with, even when
+    // consent came on a later page.
+    const search = landingSent ? window.location.search : rememberLanding(window.location.search) || window.location.search;
+    landingSent = true;
     window.gtag('event', 'page_view', {
-      page_location: analyticsLocation({ origin: window.location.origin, pathname, search: window.location.search }),
+      page_location: analyticsLocation({ origin: window.location.origin, pathname, search }),
       page_referrer: analyticsReferrer(document.referrer, window.location.origin),
       page_title: document.title,
     });
@@ -70,7 +76,7 @@ export default function CookieConsent() {
   useEffect(() => {
     // Without storage the answer could not be remembered, so nothing is asked.
     const timer = setTimeout(() => {
-      try { setAsk(shouldAskConsent(pathname, localStorage.getItem('folde-consent'))); } catch { setAsk(false); }
+      try { setAsk(shouldAskConsent(pathname, localStorage.getItem('folde-consent'), localStorage.getItem(ADS_KEY), HAS_ADS)); } catch { setAsk(false); }
     }, 800);
     return () => clearTimeout(timer);
   }, [pathname]);
@@ -90,7 +96,8 @@ export default function CookieConsent() {
     allowAds = allowAds && navigator.globalPrivacyControl !== true;
     try {
       localStorage.setItem('folde-consent', allowAnalytics ? 'granted' : 'denied');
-      localStorage.setItem(ADS_KEY, allowAds ? 'granted' : 'denied');
+      // Without a Pixel nobody was asked about ads, so no answer is recorded.
+      if (HAS_ADS) localStorage.setItem(ADS_KEY, allowAds ? 'granted' : 'denied');
     } catch {}
     document.cookie = `${ADS_COOKIE}=${allowAds ? 'granted' : 'denied'}; Path=/; Max-Age=15552000; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
     if (!allowAds) {
@@ -104,21 +111,17 @@ export default function CookieConsent() {
     setOpen(false);
     setAsk(false);
   };
-  // The banner is only about analytics: an earlier advertising choice is kept.
-  const answer = (allowAnalytics) => {
-    let allowAds = false;
-    try { allowAds = allowAnalytics && localStorage.getItem(ADS_KEY) === 'granted'; } catch {}
-    save(allowAnalytics, allowAds);
-  };
+  // Both purposes are named in the banner; "Choose" accepts them separately.
+  const answer = (allowed) => save(allowed, allowed && HAS_ADS);
   if (!open && ask) return <section role="region" aria-label="Cookies" className={styles.banner}>
-    <p>{t.ask} <Link href={pagePath(locale, 'privacy')}>{t.more}</Link></p>
+    <p>{HAS_ADS ? t.askAds : t.ask} <Link href={pagePath(locale, 'privacy')}>{t.more}</Link>{HAS_ADS && <> · <button type="button" className={styles.choose} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>{t.choose}</button></>}</p>
     <div>
       <button type="button" onClick={() => answer(false)}>{t.decline}</button>
       <button type="button" onClick={() => answer(true)}>{t.accept}</button>
     </div>
   </section>;
   if (!open) return null;
-  return <section aria-label="Cookies" style={{ maxWidth: 520, margin: '1rem auto', padding: '1rem', color: '#3d2b1f', background: '#fffaf4', borderRadius: 12, fontSize: '0.85rem' }}>
+  return <section aria-label="Cookies" className={styles.panel}>
     <p>{t.text} <Link href={pagePath(locale, 'privacy')}>{t.more}</Link></p>
     <label style={{ display: 'block', margin: '0.75rem 0' }}><input type="checkbox" checked={analytics} onChange={e => setAnalytics(e.target.checked)} /> {t.analytics}</label>
     {process.env.NEXT_PUBLIC_META_PIXEL_ID && <label style={{ display: 'block', margin: '0.75rem 0' }}><input type="checkbox" checked={ads} onChange={e => setAds(e.target.checked)} /> {t.ads}</label>}

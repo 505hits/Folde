@@ -39,7 +39,9 @@ export function track(event, params = {}, key) {
       if (event === 'begin_checkout') return trackMeta('InitiateCheckout', { currency: CURRENCY, value: Number(params.value) }, params.event_id);
       if (event === 'select_item' && params.item_list_id === 'collections') return trackMeta('ViewContent', { content_type: 'product', content_ids: params.items?.map(item => item.item_id).filter(id => /^[\w-]{1,80}$/.test(id)) || [] });
       if (event === 'funnel_step' && params.step_name === 'account') return trackMeta('InvitationPreview');
-      if (event === 'start_customization') return trackMeta('StartCustomization');
+      if (event === 'start_customization') return trackMeta('CustomizeProduct');
+      if (event === 'generate_lead') return trackMeta('Lead');
+      if (event === 'view_item_list' && params.item_list_id === 'pricing') return trackMeta('ViewPricing');
       return false;
     });
     window.dispatchEvent(new CustomEvent("folde:track", { detail: { event, ...params } }));

@@ -24,7 +24,10 @@ export function analyticsReferrer(referrer, origin) {
 
 // The banner asks once, on public pages only. Payment pages stay clear so it
 // never covers their fixed buttons.
-export function shouldAskConsent(pathname, choice) {
-  if (choice === 'granted' || choice === 'denied' || !isTrackingPage(pathname)) return false;
+// With a Meta Pixel in place, visitors who only answered about analytics are asked
+// about advertising too; a refusal is never asked again.
+export function shouldAskConsent(pathname, choice, adsChoice = null, adsAvailable = false) {
+  const pendingAds = adsAvailable && choice === 'granted' && !adsChoice;
+  if (((choice === 'granted' || choice === 'denied') && !pendingAds) || !isTrackingPage(pathname)) return false;
   return !/^\/(?:(?:fr|es)\/)?(checkout|success|packages|tarifs|precios)(\/|$)/.test(pathname);
 }

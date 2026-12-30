@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { ADS_COOKIE, readCookie, purchaseEventId } from './meta-tracking.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
-const validMetaCookie = value => /^fb\.\d\.\d{10,16}\.[\w-]{1,200}$/.test(value || '');
+const validMetaCookie = value => /^fb\.\d\.\d{10,16}\.[\w-]{1,440}$/.test(value || '');
 
 // Store only consented attribution, not the invitation's names, date or venue.
 export function checkoutTrackingMetadata(request) {

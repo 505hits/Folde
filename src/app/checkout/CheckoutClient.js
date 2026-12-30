@@ -12,6 +12,7 @@ import { authenticatedFetch, weddingRequest } from '@/lib/wedding-client';
 import CheckoutAuth, { GoogleMark, passwordCopy, passwordMessage, isEmail, MIN_PASSWORD_LENGTH } from '@/components/CheckoutAuth';
 import { hasPaidAccess } from '@/lib/purchase-access.mjs';
 import InvitationDetails from '@/components/InvitationDetails';
+import { CONSENT_EVENT } from '@/lib/meta-tracking.mjs';
 import MobileInvitationFunnel from "./MobileInvitationFunnel";
 import { track } from "@/lib/analytics";
 import { InstagramIcon, TikTokIcon } from "@/components/SocialVideos";
@@ -557,6 +558,17 @@ function CheckoutContent({ locale = "en" }) {
           name: landingPartner1 || prev.name,
           partnerName: landingPartner2 || prev.partnerName,
         }));
+        // Names must not stay in the address: measurement tools read it, and stay
+        // off while it holds personal details. The tab's draft keeps them on reload.
+        try {
+          const kept = JSON.parse(savedPreviewDraft || '{}');
+          sessionStorage.setItem('checkoutPreviewDraft', JSON.stringify({ ...kept, name: landingPartner1 || kept.name, partnerName: landingPartner2 || kept.partnerName }));
+          const clean = new URL(window.location.href);
+          clean.searchParams.delete('partner1');
+          clean.searchParams.delete('partner2');
+          window.history.replaceState(window.history.state, '', clean);
+          window.dispatchEvent(new Event(CONSENT_EVENT));
+        } catch {}
       }
       // A design explicitly chosen from the landing page always wins over an
       // older preview draft, while the couple's previously entered details stay intact.
@@ -693,7 +705,7 @@ function CheckoutContent({ locale = "en" }) {
 
   useEffect(() => {
     if (desktopPreviewStage !== 'building') return;
-    const timer = window.setTimeout(() => setDesktopPreviewStage('email'), revealDuration());
+    const timer = window.setTimeout(() => setDesktopPreviewStage('venue'), revealDuration());
     return () => window.clearTimeout(timer);
   }, [desktopPreviewStage]);
 
@@ -722,7 +734,7 @@ function CheckoutContent({ locale = "en" }) {
         return;
       }
       if (INTROLESS_IDS.has(selectedTheme)) {
-        setDesktopPreviewStage('email');
+        setDesktopPreviewStage('venue');
         return;
       }
       setDesktopPreviewStage('building');
@@ -1158,7 +1170,7 @@ function CheckoutContent({ locale = "en" }) {
   useEffect(() => {
     // Read the viewport directly: the state starts as "desktop" before detection.
     if (isMobileViewport || window.matchMedia('(max-width: 768px)').matches) return;
-    const stepName = step === 1 ? (desktopPreviewStage === 'email' ? 'account' : desktopPreviewStage === 'building' ? null : 'design') : `step_${step}`;
+    const stepName = step === 1 ? (desktopPreviewStage === 'email' ? 'account' : desktopPreviewStage === 'venue' ? 'details' : desktopPreviewStage === 'building' ? null : 'design') : `step_${step}`;
     if (stepName) track('funnel_step', { funnel: 'create_invitation', device: 'desktop', step_name: stepName });
   }, [isMobileViewport, step, desktopPreviewStage]);
   const resumedFunnel = useRef(false);
@@ -1270,12 +1282,16 @@ function CheckoutContent({ locale = "en" }) {
       <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '2rem', color: '#3d2b1f', background: 'radial-gradient(circle at 80% 10%, rgba(176,137,104,.18), transparent 32%), #faf7f1' }}>
         {desktopPreviewStage === 'building' ? (
           <InvitationReveal account={account} locale={locale} date={previewDate} />
+        ) : desktopPreviewStage === 'venue' ? (
+          <form onSubmit={(event) => { event.preventDefault(); setAuthError(''); setDesktopPreviewStage('email'); window.scrollTo(0, 0); }} style={{ width: 'min(100%, 600px)' }}>
+            <InvitationDetails locale={locale} venue={previewVenue} setVenue={setPreviewVenue} details={invitationDetails} setDetails={setInvitationDetails} weddingDate={previewDate} />
+            <button type="submit" style={{ width: '100%', minHeight: 58, marginTop: '1.2rem', border: 0, borderRadius: 999, color: '#fffaf3', background: 'linear-gradient(110deg,#3c2519,#704626)', fontWeight: 800, cursor: 'pointer' }}>{passwordCopy(locale).continue.toUpperCase()} →</button>
+          </form>
         ) : (
           <form onSubmit={submitDesktopPreview} style={{ width: 'min(100%, 540px)', padding: 'clamp(2rem,5vw,3.5rem)', border: '1px solid rgba(61,43,31,.12)', borderRadius: 30, background: '#fffdf9', boxShadow: '0 28px 80px rgba(61,43,31,.13)', textAlign: 'center' }}>
             <div style={{ width: 64, height: 64, display: 'grid', placeItems: 'center', margin: '0 auto 1.5rem', borderRadius: '50%', color: '#fff', background: '#6e7b56', boxShadow: '0 0 0 12px #eef1e9', fontSize: '1.6rem' }}>✓</div>
             <h1 style={{ margin: '0 0 .75rem', fontFamily: 'var(--font-heading)', fontSize: 'clamp(2.2rem,5vw,3.4rem)', fontWeight: 400 }}>{emailCopy.title}</h1>
             <p style={{ margin: '0 auto 1.7rem', maxWidth: 430, color: '#806f62', lineHeight: 1.6 }}>{emailCopy.text}</p>
-            <InvitationDetails locale={locale} venue={previewVenue} setVenue={setPreviewVenue} details={invitationDetails} setDetails={setInvitationDetails} weddingDate={previewDate} />
             <>
             {!currentUser && <>
               <button type="button" onClick={desktopGoogle} disabled={desktopSaving} style={{ width: '100%', minHeight: 58, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, border: '1px solid #d9cbbb', borderRadius: 999, color: '#1a1a1a', background: '#fff', fontWeight: 700, fontSize: '1rem', cursor: 'pointer' }}><GoogleMark />{authCopy.google}</button>
@@ -1289,7 +1305,8 @@ function CheckoutContent({ locale = "en" }) {
             {authError && <p role="alert" style={{ color: '#a33b32', margin: '0 0 .75rem', fontSize: '.84rem' }}>{authError}</p>}
             <button type="submit" disabled={desktopSaving} style={{ width: '100%', minHeight: 58, border: 0, borderRadius: 999, color: '#fffaf3', background: 'linear-gradient(110deg,#3c2519,#704626)', fontWeight: 800, cursor: 'pointer' }}>{desktopSaving ? '…' : currentUser || desktopPasswordStep ? emailCopy.button : passwordCopy(locale).continue.toUpperCase()} →</button>
             </>
-            <small style={{ display: 'block', marginTop: '.9rem', color: '#8b796b' }}>Private, secure and editable at any time.</small>
+            <small style={{ display: 'block', marginTop: '.9rem', color: '#8b796b' }}>{locale === 'fr' ? 'Privé, sécurisé et modifiable à tout moment.' : locale === 'es' ? 'Privado, seguro y editable en cualquier momento.' : 'Private, secure and editable at any time.'}</small>
+            <button type="button" disabled={desktopSaving} onClick={() => { setAuthError(''); setDesktopPasswordStep(false); setDesktopPreviewStage('venue'); }} style={{ marginTop: '1rem', padding: '.5rem 1rem', border: 0, background: 'none', color: '#806f62', font: 'inherit', fontSize: '.88rem', textDecoration: 'underline', cursor: 'pointer' }}>← {locale === 'fr' ? 'Retour au lieu' : locale === 'es' ? 'Volver al lugar' : 'Back to the venue'}</button>
           </form>
         )}
       </main>

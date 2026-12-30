@@ -89,6 +89,16 @@ const origin = 'http://localhost:3115';
           }
         }
         const email = page.getByPlaceholder('you@example.com').first();
+        if (!mobile) {
+          // The venue has its own screen: never mixed with the sign-in form.
+          const venue = page.getByPlaceholder('Venue name, city or full address');
+          await venue.waitFor();
+          assert.equal(await email.count(), 0);
+          await venue.fill('Paris');
+          await page.getByRole('button', { name: /continue/i }).click();
+          await email.waitFor();
+          assert.equal(await venue.count(), 0);
+        }
         await email.waitFor();
         await stable();
         await checkInput(email);
