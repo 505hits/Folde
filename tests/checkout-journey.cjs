@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const origin = 'http://localhost:3115';
+const origin = process.env.TEST_BASE_URL || 'http://localhost:3115';
 
 (async () => {
   const browser = await chromium.launch();

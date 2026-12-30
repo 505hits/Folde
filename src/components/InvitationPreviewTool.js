@@ -18,11 +18,11 @@ const TOOL_COPY = {
 // The first six designs of the /collections page, with the same names, tags
 // and media. The preview renders them with the same component as that page.
 export const TOOL_STYLES = [
-  { id: "rosas", name: "Rosas", tag: "Romantic", video: "/videos/hero/kissing-couple.mp4", envelope: "/videos/bordeaux.mp4", thumb: "/images/envelope-posters/bordeaux.webp" },
+  { id: "rosas", name: "Rosas", tag: "Romantic", video: "/videos/hero/kissing-couple.mp4", envelope: "/videos/bordeaux.mp4", thumb: "/images/envelope-posters/clean/bordeaux.webp" },
   { id: "atelierindigo", name: "Atelier Indigo", tag: "Elegant", video: "/images/hero-posters/royal-heritage.webp", isImage: true, envelope: "/videos/ivory.mp4", thumb: "/images/hero-posters/royal-heritage.webp" },
-  { id: "orange", name: "Orange", tag: "Warm", video: "/videos/hero/sea-view.mp4", envelope: "/videos/terracotta.mp4", thumb: "/images/envelope-posters/terracotta.webp" },
-  { id: "editorial", name: "Editorial", tag: "Minimal", video: "/images/hero-posters/kissing-couple.webp", isImage: true, envelope: "/images/envelope-posters/ivory.webp", thumb: "/images/envelope-posters/ivory.webp" },
-  { id: "excellence", name: "Excellence", tag: "Elegant", video: "/videos/sage.mp4", envelope: "/videos/sage.mp4", thumb: "/images/envelope-posters/sage.webp" },
+  { id: "orange", name: "Orange", tag: "Warm", video: "/videos/hero/sea-view.mp4", envelope: "/videos/terracotta.mp4", thumb: "/images/envelope-posters/clean/terracotta.webp" },
+  { id: "editorial", name: "Editorial", tag: "Minimal", video: "/images/hero-posters/kissing-couple.webp", isImage: true, envelope: "/images/envelope-posters/ivory.webp", thumb: "/images/envelope-posters/clean/ivory.webp" },
+  { id: "excellence", name: "Excellence", tag: "Elegant", video: "/videos/sage.mp4", envelope: "/videos/sage.mp4", thumb: "/images/envelope-posters/clean/sage.webp" },
   { id: "bloom", name: "Bloom", tag: "Natural", video: "https://savethedate-bloom.thedigitalyes.com/__l5e/assets-v1/1bdda2ef-38b6-474c-a5cf-b37eaabdb36f/hero-video.mp4", envelope: "https://savethedate-bloom.thedigitalyes.com/video/envelope-open.mp4", thumb: "/images/envelope-posters/bloom.webp" },
 ];
 

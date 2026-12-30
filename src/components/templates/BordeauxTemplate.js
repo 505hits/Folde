@@ -15,6 +15,8 @@ import { resolveTemplateMedia } from '@/lib/template-media.mjs';
 import { resolveSignatureDesign } from './signature';
 import { SIGNATURE_THEME_COLORS, INTROLESS_IDS } from '@/lib/signature-catalog.mjs';
 import FoldeCredit from '../FoldeCredit';
+import EnvelopeText from '../EnvelopeText';
+import { localizedEnvelope } from '@/lib/envelope-text.mjs';
 
 // Hook for scroll animations
 function useScrollAnimation() {
@@ -416,6 +418,9 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
   const [envelopeVideoActive, setEnvelopeVideoActive] = useState(autoOpenEnvelope);
   const [heroVideoActive, setHeroVideoActive] = useState(autoOpenEnvelope);
   const envelopeVideoRef = useRef(null);
+  // The sentence on the envelope follows the language of the invitation.
+  const envelope = localizedEnvelope(data?.videos?.envelope || "/videos/bordeaux.mp4", data?.language);
+  const envelopeSrc = envelope.src;
   const heroVideoRef = useRef(null);
   const audioRef = useRef(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -438,7 +443,7 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
     const video = envelopeVideoRef.current;
     if (!video) return;
 
-    const src = data?.videos?.envelope || "/videos/bordeaux.mp4";
+    const src = envelopeSrc;
 
     // Image envelopes cannot emit an `ended` event, so reveal the invitation
     // after a short opening beat when this compact preview starts automatically.
@@ -488,7 +493,7 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
         }
       }
     }
-  }, [data?.videos?.envelope, autoOpenEnvelope]);
+  }, [envelopeSrc, autoOpenEnvelope]);
 
   // Envelope opening is strictly user-touch triggered across all pages & previews
 
@@ -743,9 +748,9 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
             onMouseEnter={() => activateEnvelopeOnHover && handleEnvelopeClick()}
             style={{ height: heroHeight || '100%', minHeight: heroHeight || '100%', cursor: 'pointer', backgroundColor: envelopeBackground || theme.bgColor }}
           >
-            {(data?.videos?.envelope || "/videos/bordeaux.mp4").match(/\.(jpeg|jpg|gif|png|webp|svg)(\?.*)?$/i) ? (
+            {envelopeSrc.match(/\.(jpeg|jpg|gif|png|webp|svg)(\?.*)?$/i) ? (
               <img
-                src={data?.videos?.envelope || '/images/bordeaux.png'}
+                src={envelopeSrc}
                 alt={copy.touchToOpen}
                 className={styles.envelopeVideo}
                 style={{ objectFit: envelopeFit, objectPosition: 'center center', width: '100%', height: '100%', backgroundColor: envelopeBackground || theme.bgColor }}
@@ -759,12 +764,13 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
                 playsInline
                 preload="auto"
                 fetchPriority="high"
-                poster={getFirstFramePoster(data?.videos?.envelope || "/videos/bordeaux.mp4", true)}
-                src={(data?.videos?.envelope || "/videos/bordeaux.mp4").replace(/#t=.*$/, '') + '#t=0.001'}
+                poster={envelope.poster || getFirstFramePoster(envelopeSrc, true)}
+                src={envelopeSrc.replace(/#t=.*$/, '') + '#t=0.001'}
                 onEnded={handleVideoEnded}
                 style={{ objectFit: envelopeFit, objectPosition: 'center center', width: '100%', height: '100%', backgroundColor: envelopeBackground || theme.bgColor }}
               />
             )}
+            <EnvelopeText text={envelope.text} videoRef={envelopeVideoRef} fit={envelopeFit} />
           </div>
         )}
 
@@ -780,7 +786,7 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
           )}
 
           {(() => {
-            const heroSrc = data?.customHeroImage || images.hero || videos.hero || "/videos/hero/kissing-couple.mp4";
+            const heroSrc = localizedEnvelope(data?.customHeroImage || images.hero || videos.hero || "/videos/hero/kissing-couple.mp4", data?.language).src;
             const isHeroImage = data?.customHeroImage || images.hero || (typeof heroSrc === 'string' && (heroSrc.match(/\.(jpeg|jpg|gif|png|webp|svg)(\?.*)?$/i) || heroSrc.includes('Vector.png') || heroSrc.includes('romantic-moments-bea.png')));
 
             if (isHeroImage) {

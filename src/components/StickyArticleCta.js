@@ -55,7 +55,7 @@ export default function StickyArticleCta({ article, href = "/checkout", text = "
   return (
     <div className={`${styles.sticky} ${visible ? styles.stickyVisible : ""}`} aria-hidden={!visible} inert={!visible ? true : undefined}>
       <div className={styles.stickyInner}>
-        <span className={styles.stickyThumb}><Image src="/images/envelope-posters/bordeaux.webp" alt="" width={40} height={52} /></span>
+        <span className={styles.stickyThumb}><Image src="/images/envelope-posters/clean/bordeaux.webp" alt="" width={40} height={52} /></span>
         <p>{text}</p>
         <Link href={href} className={styles.stickyButton} onClick={() => trackBlog("blog_sticky_click", { article })}>{button}</Link>
         <button type="button" className={styles.stickyClose} onClick={close} aria-label="Close this suggestion">×</button>

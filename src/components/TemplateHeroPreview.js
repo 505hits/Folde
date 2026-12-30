@@ -3,6 +3,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Hls from 'hls.js';
 import { getTranslation } from '@/lib/translations';
+import { localizedEnvelope } from '@/lib/envelope-text.mjs';
+import EnvelopeText from './EnvelopeText';
 
 export const getFirstFramePoster = (url, useEnvelopePoster = false) => {
   if (!url) return undefined;
@@ -56,8 +58,8 @@ export default function TemplateHeroPreview({
   partner1 = "Emma",
   partner2 = "Liam",
   date = "MAY 27, 2026",
-  videoSrc,
-  envelopeSrc,
+  videoSrc: heroSrc,
+  envelopeSrc: storedEnvelope,
   showEnvelope = false,
   isImage = false,
   previewImage,
@@ -66,6 +68,8 @@ export default function TemplateHeroPreview({
   language = 'en'
 }) {
   const copy = getTranslation(language);
+  const { src: envelopeSrc, poster: cleanPoster, text: envelopeText } = localizedEnvelope(storedEnvelope, language);
+  const { src: videoSrc, poster: cleanHeroPoster } = localizedEnvelope(heroSrc, language);
   const [envelopeDismissed, setEnvelopeDismissed] = useState(!showEnvelope);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [videoActive, setVideoActive] = useState(false);
@@ -87,8 +91,8 @@ export default function TemplateHeroPreview({
     return () => observer.disconnect();
   }, [nearScreen]);
 
-  const heroPoster = previewImage || getFirstFramePoster(videoSrc);
-  const envelopePoster = getFirstFramePoster(envelopeSrc, true);
+  const heroPoster = previewImage || cleanHeroPoster || getFirstFramePoster(videoSrc);
+  const envelopePoster = cleanPoster || getFirstFramePoster(envelopeSrc, true);
   const loadEnvelopeFrame = (preloadEnvelopeFrame || !envelopePoster) && (nearScreen || videoActive);
   const isHeroImg = isImage || (videoSrc && videoSrc.match(/\.(jpeg|jpg|gif|png|webp|svg)(\?.*)?$/i));
   const isEnvImg = envelopeSrc && envelopeSrc.match(/\.(jpeg|jpg|gif|png|webp|svg)(\?.*)?$/i);
@@ -203,6 +207,7 @@ export default function TemplateHeroPreview({
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           )}
+          <EnvelopeText text={envelopeText} videoRef={envelopeVideoRef} />
         </div>
       )}
 
