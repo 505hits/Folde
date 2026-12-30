@@ -8,7 +8,7 @@ const pageMetadata = {
   terms: { title: "Condiciones generales de venta | FOLDÈ", description: "Planes de FOLDÈ, precios, entrega, desistimiento y reembolsos." },
   home: { title: "FOLDÈ – Invitaciones y web de boda online con confirmación", description: "Cread una invitación de boda elegante que se comparte con un enlace: confirmación de asistencia online, horarios, mapa, galería de fotos y gestión de invitados." },
   landing: { title: landingContent.es.metaTitle, description: landingContent.es.description },
-  collections: { title: "Plantillas de invitaciones de boda digitales | FOLDÈ", description: "47 plantillas de invitaciones de boda digitales: sobre animado, papelería ilustrada Signature y confirmación integrada. Vista previa gratis con vuestros nombres." },
+  collections: { title: "Plantillas de invitaciones de boda digitales | FOLDÈ", description: "46 plantillas de invitaciones de boda digitales: sobre animado, papelería ilustrada Signature y confirmación integrada. Vista previa gratis con vuestros nombres." },
   packages: { title: "Precios de las invitaciones de boda digitales | FOLDÈ", description: "Estándar 29,90 $ o Expert 149 $: pago único, invitados ilimitados, confirmación integrada y panel de respuestas. Vista previa gratis antes de pagar." },
   approach: { title: "Cómo trabajamos: de la idea a la invitación online | FOLDÈ", description: "Los cuatro pasos con los que creamos vuestra invitación de boda digital, desde la primera conversación hasta el envío." },
   story: { title: "Nuestro estudio | FOLDÈ Wedding", description: "FOLDÈ es un pequeño estudio de diseño: cada sobre, escena en acuarela y monograma lo diseña a mano nuestro equipo y luego cobra vida como invitación digital." },

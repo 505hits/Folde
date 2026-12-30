@@ -49,7 +49,7 @@ export default function ArticleTemplateCatalog({ locale = "en" }) {
       <div className={styles.catalogTrack} ref={trackRef}>
         {featuredTemplates.map((template) => (
           <article className={styles.catalogCard} key={template.id} onMouseEnter={() => setActiveTemplate(template.id)} onMouseLeave={() => setActiveTemplate(null)}>
-            <Link className={styles.catalogPreview} href={`/collections/${template.id}`} aria-label={isSpanish ? `Abrir la vista previa de ${template.name}` : isFrench ? `Ouvrir l’aperçu du modèle ${template.name}` : `Open ${template.name} template preview`}>
+            <Link className={styles.catalogPreview} href={localizeHref(locale, `/collections/${template.id}`)} aria-label={isSpanish ? `Abrir la vista previa de ${template.name}` : isFrench ? `Ouvrir l’aperçu du modèle ${template.name}` : `Open ${template.name} template preview`}>
               <div className={styles.catalogPhone}>
                 <div className={styles.catalogNotch} />
                 <TemplateHeroPreview

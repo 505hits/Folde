@@ -8,7 +8,7 @@ const pageMetadata = {
   terms: { title: "Conditions générales de vente | FOLDÈ", description: "Formules FOLDÈ, prix, livraison, rétractation et remboursement." },
   home: { title: "FOLDÈ – Faire-part et site de mariage en ligne, avec RSVP", description: "Créez un faire-part de mariage élégant qui s’envoie par lien : RSVP en ligne, programme, plan d’accès, galerie photo et gestion des invités en temps réel." },
   landing: { title: landingContent.fr.metaTitle, description: landingContent.fr.description },
-  collections: { title: "Modèles de faire-part de mariage numérique | FOLDÈ", description: "47 modèles de faire-part de mariage numérique : ouverture d’enveloppe animée, papeterie illustrée Signature, RSVP intégré. Aperçu gratuit avec vos prénoms." },
+  collections: { title: "Modèles de faire-part de mariage numérique | FOLDÈ", description: "46 modèles de faire-part de mariage numérique : ouverture d’enveloppe animée, papeterie illustrée Signature, RSVP intégré. Aperçu gratuit avec vos prénoms." },
   packages: { title: "Tarifs des faire-part de mariage numériques | FOLDÈ", description: "Standard 29,90 $ ou Expert 149 $ : paiement unique, invités illimités, RSVP intégré et suivi des réponses. Aperçu gratuit avant de payer." },
   approach: { title: "Notre méthode : de l’idée au faire-part en ligne | FOLDÈ", description: "Les quatre étapes de création de votre faire-part de mariage numérique, du premier échange jusqu’à l’envoi à vos invités." },
   story: { title: "Notre atelier | FOLDÈ Wedding", description: "FOLDÈ est un petit atelier de design : chaque enveloppe, scène à l’aquarelle et monogramme est dessiné à la main par notre équipe, puis prend vie en faire-part numérique." },

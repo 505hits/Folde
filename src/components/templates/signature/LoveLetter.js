@@ -25,7 +25,7 @@ const PALETTES = {
 const two = (n) => String(n).padStart(2, '0');
 
 function LetterOpening({ ctx, kit }) {
-  const { lang, partner1, partner2, showPartner2, dateStr, targetDate, ceremonyVenue, receptionVenue, gallery, t, music } = ctx; // eslint-disable-line no-unused-vars
+  const { lang, partner1, partner2, showPartner2, dateStr, targetDate, ceremonyVenue, receptionVenue, gallery, t, music, sections } = ctx; // eslint-disable-line no-unused-vars
   const c = paperCopy(lang);
   const parts = weddingDateParts(dateStr, lang);
   const countdown = useCountdown(targetDate, t.time);
@@ -75,8 +75,8 @@ function LetterOpening({ ctx, kit }) {
       </Reveal>
 
       <div className={s.until}>
-        <Reveal variant="fade"><p className={s.kickerSmall}>{c.until}</p></Reveal>
-        {!countdown.past && (
+        {sections.dateDisplay !== 'none' && <Reveal variant="fade"><p className={s.kickerSmall}>{c.until}</p></Reveal>}
+        {!countdown.past && sections.dateDisplay !== 'none' && (
           <Reveal variant="rise" delay={150} className={s.clock}>
             {['days', 'hours', 'minutes', 'seconds'].map((key, i) => (
               <React.Fragment key={key}>

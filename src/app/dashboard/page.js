@@ -17,7 +17,7 @@ import { dashboardLocale } from '@/lib/dashboard-locale.mjs';
 import { selectHero } from '@/lib/wedding-media.mjs';
 import MediaThumbnail from '@/components/MediaThumbnail';
 import { templateMedia } from '@/lib/template-catalog.mjs';
-import { SIGNATURE_TEMPLATES, INTROLESS_IDS } from '@/lib/signature-catalog.mjs';
+import { SIGNATURE_TEMPLATES, INTROLESS_IDS, unusedWording } from '@/lib/signature-catalog.mjs';
 import { InvitationOverview, EditorNav, TemplatePicker } from './DashboardGuide';
 import ReviewPrompt from './ReviewPrompt';
 import { track } from '@/lib/analytics';
@@ -1810,13 +1810,15 @@ function InvitationTab({ eventInfo, slug, setEventInfo, allEventInfo, selectedTh
           })}
         </div>
         {(() => {
-          const designDefault = defaultDateDisplay(local.themeId || selectedTheme);
-          const current = ['countdown', 'reveal', 'none'].includes(local.sections?.dateDisplay) ? local.sections.dateDisplay : designDefault;
+          // Illustrated designs always count down: there is no scratch card to offer.
+          const designDefault = introless ? 'countdown' : defaultDateDisplay(local.themeId || selectedTheme);
+          const choices = introless ? ['countdown', 'none'] : ['countdown', 'reveal', 'none'];
+          const current = choices.includes(local.sections?.dateDisplay) ? local.sections.dateDisplay : designDefault;
           const options = [
             { value: 'countdown', label: 'Countdown clock', hint: 'Days, hours and minutes until the wedding' },
             { value: 'reveal', label: 'Scratch to reveal the date', hint: 'Guests scratch three circles to discover the date' },
             { value: 'none', label: 'Hide this section', hint: 'No date section on the invitation' },
-          ];
+          ].filter(option => choices.includes(option.value));
           return (
             <fieldset style={{ margin: '1.5rem 0 0', padding: 0, border: 0 }}>
               <legend style={{ fontSize: '0.95rem', fontWeight: 700, color: '#5C3A1E', marginBottom: '0.35rem' }}>Date section</legend>
@@ -2255,7 +2257,7 @@ function InvitationTab({ eventInfo, slug, setEventInfo, allEventInfo, selectedTh
       <div style={{ ...sectionStyle, order: 12 }}>
         <h2>Design-specific wording</h2>
         <p>These fields apply to the selected invitation language. Personal names and your own text are kept as entered.</p>
-        {['storyOrnament','storyEyebrow','storyTitle','storyText','introTitle','introText','countdownEyebrow','countdownTitle','venueTitle','scheduleTitle','menuTitle','galleryTitle','giftTitle','giftText','giftButton'].map(field => <label key={field} style={{...labelStyle,display:'block',marginBottom:'1rem'}}>{field.replace(/([A-Z])/g,' $1').toLowerCase().replace(/^./,letter=>letter.toUpperCase())}<textarea style={inputStyle} value={local.localizedContent?.[local.language || 'en']?.[field] ?? ''} onChange={e => handleChange('localizedContent',{...(local.localizedContent || {}),[local.language || 'en']:{...(local.localizedContent?.[local.language || 'en'] || {}),[field]:e.target.value}})} placeholder="Use the translated design default" /></label>)}
+        {['storyOrnament','storyEyebrow','storyTitle','storyText','introTitle','introText','countdownEyebrow','countdownTitle','venueTitle','scheduleTitle','menuTitle','galleryTitle','giftTitle','giftText','giftButton'].filter(field => !unusedWording(local.themeId || selectedTheme).includes(field)).map(field => <label key={field} style={{...labelStyle,display:'block',marginBottom:'1rem'}}>{field.replace(/([A-Z])/g,' $1').toLowerCase().replace(/^./,letter=>letter.toUpperCase())}<textarea style={inputStyle} value={local.localizedContent?.[local.language || 'en']?.[field] ?? ''} onChange={e => handleChange('localizedContent',{...(local.localizedContent || {}),[local.language || 'en']:{...(local.localizedContent?.[local.language || 'en'] || {}),[field]:e.target.value}})} placeholder="Use the translated design default" /></label>)}
       </div>
       <details style={{ ...sectionStyle, order: 13 }}>
         <summary style={{cursor:'pointer',fontWeight:600}}>All section labels and form wording</summary>
@@ -2303,6 +2305,10 @@ function InvitationTab({ eventInfo, slug, setEventInfo, allEventInfo, selectedTh
                 <option value="ar">🇦🇪 العربية (Arabic)</option>
                 <option value="ru">🇷🇺 Русский (Russian)</option>
               </select>
+            </div>
+            <div>
+              <label style={labelStyle}>Ceremony time</label>
+              <input type="time" value={/^\d{2}:\d{2}$/.test(local.time || '') ? local.time : ''} onChange={e => handleChange('time', e.target.value)} style={inputStyle} />
             </div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -2402,7 +2408,7 @@ function InvitationTab({ eventInfo, slug, setEventInfo, allEventInfo, selectedTh
           </button>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {((local.timeline && local.timeline.length > 0) ? local.timeline : [
+          {(local.timeline ? local.timeline : [
             { time: "2:00 PM", title: "Welcome Cocktail" },
             { time: "4:30 PM", title: "Wedding Ceremony" },
             { time: "7:00 PM", title: "Gala Dinner" }
@@ -2434,7 +2440,7 @@ function InvitationTab({ eventInfo, slug, setEventInfo, allEventInfo, selectedTh
           </button>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {((local.accommodations && local.accommodations.length > 0) ? local.accommodations : [
+          {(local.accommodations ? local.accommodations : [
             { name: "Grand Hotel", price: "$150 / night" },
             { name: "Rose Cottage Guesthouse", price: "$95 / night" }
           ]).map((acc, idx) => (
@@ -2465,7 +2471,7 @@ function InvitationTab({ eventInfo, slug, setEventInfo, allEventInfo, selectedTh
           </button>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {((local.menu && local.menu.length > 0) ? local.menu : [
+          {(local.menu ? local.menu : [
             { course: "Starter", dish: "Seared Foie Gras or Scallop Tartare" },
             { course: "Main", dish: "Beef Tenderloin with Morel Sauce & Truffle Mash" },
             { course: "Dessert", dish: "Wedding Cake & Gourmet Dessert Buffet" }

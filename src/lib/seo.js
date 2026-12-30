@@ -1,4 +1,5 @@
-import { SITE_URL, PAGE_SLUGS, POST_SLUGS, absolute, blogPath, pagePath } from "@/lib/routes.mjs";
+import { SITE_URL, PAGE_SLUGS, POST_SLUGS, absolute, blogPath, designPath, pagePath } from "@/lib/routes.mjs";
+import { designMeta } from "@/lib/design-catalog.mjs";
 import { blogPosts } from "@/lib/blog";
 import { blogPostsFr } from "@/lib/blog-fr";
 import { blogPostsEs } from "@/lib/blog-es";
@@ -17,6 +18,20 @@ export function pageAlternates(locale, key) {
   }
   if (languages.en) languages["x-default"] = languages.en;
   return { canonical: absolute(pagePath(locale, key)), languages };
+}
+
+export function designAlternates(locale, id) {
+  const languages = Object.fromEntries(["en", "fr", "es"].map((loc) => [HREFLANG[loc], absolute(designPath(loc, id))]));
+  return { canonical: absolute(designPath(locale, id)), languages: { ...languages, "x-default": languages.en } };
+}
+
+export function designMetadata(locale, design) {
+  const { title, description } = designMeta(design, locale);
+  return {
+    title: { absolute: title }, description, alternates: designAlternates(locale, design.id),
+    openGraph: { title, description, type: "website", siteName: "FOLDÈ Wedding", locale: { en: "en_US", fr: "fr_FR", es: "es_ES" }[locale], url: absolute(designPath(locale, design.id)), images: [OG_IMAGE] },
+    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
+  };
 }
 
 // Equivalent articles come from POST_SLUGS. Only versions that exist and are

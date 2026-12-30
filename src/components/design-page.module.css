@@ -1,0 +1,36 @@
+.page { position: relative; width: 100%; min-height: 100vh; background: #faf9f6; color: #3d2b1f; font-family: var(--font-body); }
+.demo { position: relative; }
+/* Keeps the opening envelope's own layers under the bar. */
+.invitation { position: relative; z-index: 0; isolation: isolate; }
+
+/* Always on screen: .next keeps enough room below for it. */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(255, 250, 244, 0.96); border-top: 1px solid rgba(92, 58, 30, 0.14); box-shadow: 0 -10px 30px rgba(40, 25, 15, 0.1); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.barInner { display: flex; align-items: center; gap: 1.5rem; max-width: 1180px; margin: 0 auto; padding: 0.8rem 1.5rem; }
+.back { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; color: #5c3a1e; font-size: 0.88rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.name { flex: 1; min-width: 0; margin: 0; padding-left: 1.5rem; border-left: 1px solid rgba(92, 58, 30, 0.16); }
+.name strong { display: block; font-size: 1rem; line-height: 1.3; }
+.name span { display: block; overflow: hidden; color: #7a6554; font-size: 0.82rem; text-overflow: ellipsis; white-space: nowrap; }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem; min-height: 50px; padding: 0 1.9rem; border-radius: 999px; background: #5c3a1e; color: #fff; font-size: 0.98rem; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background 0.2s; }
+.cta:hover { background: #432912; }
+.cta:focus-visible, .back:focus-visible, .related a:focus-visible, .allLink:focus-visible { outline: 3px solid #c9a46b; outline-offset: 2px; }
+
+.next { max-width: 880px; margin: 0 auto; padding: 4.5rem 1.5rem calc(7rem + env(safe-area-inset-bottom, 0px)); text-align: center; }
+.tag { margin: 0 0 0.8rem; color: #8a5a35; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.16em; }
+.title { margin: 0 0 1rem; font-family: var(--font-heading); font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 400; line-height: 1.15; }
+.text { max-width: 560px; margin: 0 auto; color: #6b5848; font-size: 1rem; line-height: 1.65; }
+.relatedTitle { margin: 2.6rem 0 1.2rem; font-size: 1.05rem; font-weight: 600; }
+.related { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
+.related a { display: block; height: 100%; padding: 1rem; border: 1px solid rgba(92, 58, 30, 0.12); border-radius: 14px; background: #fff; color: inherit; text-align: left; text-decoration: none; }
+.related a:hover { border-color: #b08968; }
+.related strong { display: block; margin-bottom: 0.3rem; font-size: 0.95rem; }
+.related span { color: #7a6554; font-size: 0.82rem; line-height: 1.45; }
+.allLink { display: inline-block; margin-top: 1.6rem; padding: 0.6rem; color: #5c3a1e; font-size: 0.92rem; font-weight: 600; }
+
+@media (max-width: 760px) {
+  .barInner { gap: 0.6rem; padding: 0.6rem 0.8rem; }
+  .back { justify-content: center; flex: none; width: 48px; height: 48px; border: 1px solid rgba(92, 58, 30, 0.2); border-radius: 50%; }
+  .back span, .name { display: none; }
+  .bar .cta { flex: 1; padding: 0 1rem; }
+  .next { padding: 3rem 1.25rem calc(6.5rem + env(safe-area-inset-bottom, 0px)); }
+  .related { grid-template-columns: repeat(2, 1fr); }
+}

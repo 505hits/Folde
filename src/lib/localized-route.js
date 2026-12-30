@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import Home from "@/app/page";
 import Collections from "@/app/collections/page";
+import DesignPage from "@/components/DesignPage";
+import { designById } from "@/lib/design-catalog.mjs";
 import Packages from "@/app/packages/page";
 import Approach from "@/app/approach/page";
 import Story from "@/app/story/page";
@@ -15,7 +17,7 @@ import { legalComplete } from "@/lib/legal";
 import AffiliateLanding from "@/components/affiliates/AffiliateLanding";
 import AffiliateDashboard from "@/components/affiliates/AffiliateDashboard";
 import { PAGE_SLUGS, absolute, blogPath, pagePath } from "@/lib/routes.mjs";
-import { OG_IMAGE, articleAlternates, pageAlternates } from "@/lib/seo";
+import { OG_IMAGE, articleAlternates, designMetadata, pageAlternates } from "@/lib/seo";
 
 const PRIVATE = ["checkout", "dashboard", "success", "affiliate-dashboard"];
 const OG_LOCALE = { fr: "fr_FR", es: "es_ES", en: "en_US" };
@@ -28,6 +30,7 @@ export function resolveRoute(locale, segments = [], getPost) {
     const key = Object.keys(PAGE_SLUGS).find((k) => k !== "home" && PAGE_SLUGS[k][locale] === slug);
     if (key) return { type: "page", key };
   }
+  if (segments.length === 2 && segments[0] === PAGE_SLUGS.collections[locale] && designById(segments[1])) return { type: "design", id: segments[1] };
   if (segments.length === 2 && segments[0] === "blog" && getPost(segments[1])) return { type: "article", slug: segments[1] };
   return null;
 }
@@ -40,6 +43,7 @@ export function localizedMetadata(locale, segments, getPost, pageMetadata) {
     const page = pageMetadata[route.key];
     return { ...page, robots: { index: false, follow: false } };
   }
+  if (route.type === "design") return designMetadata(locale, designById(route.id));
   if (route.type === "article") {
     const post = getPost(route.slug);
     const url = absolute(blogPath(locale, post.slug));
@@ -69,6 +73,7 @@ export function renderLocalized(locale, segments, getPost) {
   const route = resolveRoute(locale, segments, getPost);
   if (!route) notFound();
   if (route.type === "article") return <BlogArticle locale={locale} params={Promise.resolve({ slug: route.slug })} />;
+  if (route.type === "design") return <DesignPage id={route.id} locale={locale} />;
   switch (route.key) {
     case "home": return <Home locale={locale} />;
     case "collections": return <Collections locale={locale} />;

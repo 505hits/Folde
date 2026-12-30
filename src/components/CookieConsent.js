@@ -9,7 +9,7 @@ import { pagePath } from '@/lib/routes.mjs';
 import { GA_ID, startAnalytics } from '@/lib/ga';
 import styles from './cookie-consent.module.css';
 import { ADS_COOKIE, ADS_KEY, CONSENT_EVENT, isTrackingPage, rememberLanding } from '@/lib/meta-tracking.mjs';
-import { analyticsLocation, analyticsReferrer, shouldAskConsent } from '@/lib/analytics-page.mjs';
+import { analyticsLocation, analyticsReferrer, isDesignPage, shouldAskConsent } from '@/lib/analytics-page.mjs';
 
 const HAS_ADS = Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID);
 export const OPEN_EVENT = 'folde:cookies';
@@ -103,7 +103,8 @@ export default function CookieConsent() {
   };
   // Both purposes are named in the banner; "Choose" accepts them separately.
   const answer = (allowed) => save(allowed, allowed && HAS_ADS);
-  if (!open && ask) return <section role="region" aria-label="Cookies" className={styles.banner}>
+  // Checked again here: a banner opened on another page must not follow.
+  if (!open && ask && !isDesignPage(pathname)) return <section role="region" aria-label="Cookies" className={styles.banner}>
     <p>{HAS_ADS ? t.askAds : t.ask} <Link href={pagePath(locale, 'privacy')}>{t.more}</Link>{HAS_ADS && <> · <button type="button" className={styles.choose} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>{t.choose}</button></>}</p>
     <div>
       <button type="button" onClick={() => answer(false)}>{t.decline}</button>

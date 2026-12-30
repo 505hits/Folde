@@ -52,6 +52,11 @@ export function pagePath(locale, key) {
   return path || "/";
 }
 
+// Page of one design, under the collections page of each language.
+export function designPath(locale, id) {
+  return `${pagePath(locale, "collections")}/${id}`;
+}
+
 export function blogPath(locale, slug) {
   return `${localeRoot(locale)}/blog/${slug}`;
 }
@@ -74,6 +79,7 @@ export function equivalentPath(pathname = "/", target, extraPosts = {}) {
     return entry?.[target] ? blogPath(target, entry[target]) : pagePath(target, "blog");
   }
   const key = Object.keys(PAGE_SLUGS).find((k) => PAGE_SLUGS[k][locale] === first);
+  if (key === "collections" && second) return designPath(target, second);
   if (key && PAGE_SLUGS[key][target] !== undefined) return pagePath(target, key);
   if (["checkout", "dashboard", "affiliate-dashboard"].includes(first)) return `${localeRoot(target)}/${first}`;
   return pagePath(target, "home");
@@ -86,6 +92,7 @@ export function legacyRedirects() {
     for (const key of ["collections", "packages", "approach", "story"]) {
       out.push({ source: `/${locale}/${key}`, destination: pagePath(locale, key), statusCode: 301 });
     }
+    out.push({ source: `/${locale}/collections/:id`, destination: designPath(locale, ":id"), statusCode: 301 });
     for (const [enSlug, slugs] of Object.entries(POST_SLUGS)) {
       if (slugs[locale] && slugs[locale] !== enSlug) {
         out.push({ source: `/${locale}/blog/${enSlug}`, destination: blogPath(locale, slugs[locale]), statusCode: 301 });
@@ -102,6 +109,7 @@ export function localizeHref(locale, path) {
   const match = path.match(/^\/([^/?#]*)(.*)$/);
   const first = match ? match[1] : "";
   const tail = match ? match[2] : "";
+  if (first === "collections") return `${pagePath(locale, first)}${tail}`;
   if (first && PAGE_SLUGS[first]?.[locale] !== undefined && !tail.startsWith("/")) return `${pagePath(locale, first)}${tail}`;
   return path === "/" ? `/${locale}` : `/${locale}${path}`;
 }

@@ -91,7 +91,7 @@ export default function SignatureBody({ ctx, s, art, options = {}, opening = nul
       </section>
 
       {/* ============ COUNTDOWN ============ */}
-      {!countdown.past && !options.skipCount && (
+      {!countdown.past && !options.skipCount && sections.dateDisplay !== 'none' && (
         <section id="sig-count" className={`${s.section} ${s.count}`}>
           {art.countTop && <Art s={s} name={art.countTop} className={s.countTop} />}
           <Heading s={s} kicker={t.countdownEyebrow || labels.countdownEyebrow} title={t.countdownTitle || labels.countdownTitle} />

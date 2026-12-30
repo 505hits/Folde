@@ -1,12 +1,13 @@
 import { blogPosts } from "@/lib/blog";
 import { blogPostsFr } from "@/lib/blog-fr";
 import { blogPostsEs } from "@/lib/blog-es";
-import { PAGE_SLUGS, absolute, blogPath, pagePath } from "@/lib/routes.mjs";
-import { articleAlternates, pageAlternates } from "@/lib/seo";
+import { PAGE_SLUGS, absolute, blogPath, designPath, pagePath } from "@/lib/routes.mjs";
+import { articleAlternates, designAlternates, pageAlternates } from "@/lib/seo";
+import { DESIGNS } from "@/lib/design-catalog.mjs";
 import { legalComplete } from "@/lib/legal";
 
 // Bump a page's date when its content changes; Google ignores lastmod values that never match reality.
-const LAST_MODIFIED = { home: "2026-11-26", collections: "2026-11-26", packages: "2026-11-26" };
+const LAST_MODIFIED = { home: "2026-11-26", collections: "2026-12-30", packages: "2026-11-26" };
 const DEFAULT_MODIFIED = "2026-10-21";
 
 // Only canonical, indexable 200 URLs, each with its hreflang alternates.
@@ -37,5 +38,12 @@ export default function sitemap() {
       };
     })
   );
-  return [...pages, ...posts];
+  const designs = DESIGNS.flatMap(({ id }) => ["en", "fr", "es"].map((locale) => ({
+    url: absolute(designPath(locale, id)),
+    lastModified: new Date(LAST_MODIFIED.collections),
+    changeFrequency: "monthly",
+    priority: 0.5,
+    alternates: { languages: designAlternates(locale, id).languages },
+  })));
+  return [...pages, ...designs, ...posts];
 }

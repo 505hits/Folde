@@ -102,6 +102,15 @@ export const SIGNATURE_IDS = new Set(SIGNATURE_TEMPLATES.map((template) => templ
 // skipped for all of them.
 export const INTROLESS_IDS = SIGNATURE_IDS;
 
+// Parts of the editor that have no place on some illustrated designs, so the
+// dashboard only offers wording the invitation really shows.
+const OWN_OPENING = ['mochamousse', 'classicburgundy', 'olivebordeaux', 'burgundyivory', 'brownfloral', 'noirfloral', 'photobooth'];
+const OWN_CLOCK = ['olivebordeaux', 'burgundyivory', 'brownfloral', 'noirfloral'];
+export function unusedWording(id) {
+  if (!SIGNATURE_IDS.has(id)) return [];
+  return ['storyOrnament', ...(OWN_OPENING.includes(id) ? ['storyEyebrow'] : []), ...(OWN_CLOCK.includes(id) ? ['countdownEyebrow', 'countdownTitle'] : [])];
+}
+
 export const signatureTemplate = (id) => SIGNATURE_TEMPLATES.find((template) => template.id === id) || null;
 
 export const signatureDescription = (template, locale = 'en') => template?.desc?.[locale] || template?.desc?.en || '';

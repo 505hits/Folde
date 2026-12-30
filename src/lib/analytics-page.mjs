@@ -29,5 +29,10 @@ export function analyticsReferrer(referrer, origin) {
 export function shouldAskConsent(pathname, choice, adsChoice = null, adsAvailable = false) {
   const pendingAds = adsAvailable && choice === 'granted' && !adsChoice;
   if (((choice === 'granted' || choice === 'denied') && !pendingAds) || !isTrackingPage(pathname)) return false;
-  return !/^\/(?:(?:fr|es)\/)?(checkout|success|packages|tarifs|precios)(\/|$)/.test(pathname);
+  return !isDesignPage(pathname) && !/^\/(?:(?:fr|es)\/)?(checkout|success|packages|tarifs|precios)(\/|$)/.test(pathname);
+}
+
+// Full-screen design pages: nothing may cover the invitation or its button.
+export function isDesignPage(pathname = '') {
+  return /^\/(collections|fr\/modeles-faire-part|es\/plantillas-invitaciones)\/[^/]+/.test(pathname);
 }
