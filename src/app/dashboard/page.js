@@ -3003,14 +3003,14 @@ function ShareTab({ slug, language }) {
               💬 WhatsApp
             </a>
             <a
-              href={`mailto:?subject=${encodeURIComponent('Wedding Invitation')}&body=${encodeURIComponent('We would love for you to join us on our special day! View details & RSVP here: ' + shareUrl)}`}
+              href={`mailto:?subject=${encodeURIComponent(shareCopy(language).subject)}&body=${encodeURIComponent(`${shareCopy(language).email} ${shareUrl}`)}`}
               onClick={() => track('share', { method: 'email', content_type: 'invitation' })}
               style={{ padding: '0.6rem 1rem', backgroundColor: '#4285F4', color: '#fff', borderRadius: '8px', textDecoration: 'none', fontSize: '0.82rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
             >
               ✉️ Email
             </a>
             <a
-              href={`sms:?&body=${encodeURIComponent('Check out our wedding website and RSVP here: ' + shareUrl)}`}
+              href={`sms:?&body=${encodeURIComponent(`${shareCopy(language).sms} ${shareUrl}`)}`}
               style={{ padding: '0.6rem 1rem', backgroundColor: '#34A853', color: '#fff', borderRadius: '8px', textDecoration: 'none', fontSize: '0.82rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
             >
               📱 SMS

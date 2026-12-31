@@ -10,7 +10,7 @@ test('every language offered in the dashboard has its own share texts', () => {
   const offered = [...select.slice(0, select.indexOf('</select>')).matchAll(/<option value="(\w+)"/g)].map((m) => m[1]);
   assert.equal(offered.length, 8);
   assert.deepEqual(offered.sort(), Object.keys(SHARE_COPY).sort());
-  for (const field of ['message', 'title', 'description']) assert.equal(new Set(offered.map((l) => SHARE_COPY[l][field])).size, 8);
+  for (const field of ['message', 'title', 'description', 'subject', 'email', 'sms']) assert.equal(new Set(offered.map((l) => SHARE_COPY[l][field])).size, 8);
 });
 test('the published language wins, and unknown values fall back to English', () => {
   assert.equal(invitationLanguage({ language: 'es', publishedData: { language: 'fr' } }), 'fr');

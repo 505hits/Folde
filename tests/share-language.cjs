@@ -53,8 +53,13 @@ const origin = process.env.TEST_BASE_URL || 'http://localhost:3123';
       await page.getByRole('button', { name: /Share My Site/ }).first().click();
       const href = await page.locator('a[href*="api.whatsapp.com"]').getAttribute('href');
       assert.equal(new URL(href).searchParams.get('text'), `${copy.message} ${origin}/invite/fixture`);
+      const body = async (scheme) => new URLSearchParams((await page.locator(`a[href^="${scheme}:"][href*="body="]`).getAttribute('href')).split('?')[1]);
+      const mail = await body('mailto');
+      assert.equal(mail.get('subject'), copy.subject);
+      assert.equal(mail.get('body'), `${copy.email} ${origin}/invite/fixture`);
+      assert.equal((await body('sms')).get('body'), `${copy.sms} ${origin}/invite/fixture`);
       await page.close();
     }));
-    console.log('PASS WhatsApp message in 8 languages');
+    console.log('PASS WhatsApp, email and text messages in 8 languages');
   } finally { await browser.close(); db.close(); }
 })().catch((error) => { console.error(error); process.exit(1); });
