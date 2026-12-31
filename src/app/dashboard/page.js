@@ -22,6 +22,7 @@ import { SIGNATURE_TEMPLATES, INTROLESS_IDS, unusedWording } from '@/lib/signatu
 import { InvitationOverview, EditorNav, TemplatePicker } from './DashboardGuide';
 import ReviewPrompt from './ReviewPrompt';
 import { track } from '@/lib/analytics';
+import { invitationLanguage, shareCopy } from '@/lib/share-copy.mjs';
 import guide from './dashboard-guide.module.css';
 import LocalizedSurface from "@/components/LocalizedSurface";
 
@@ -1116,7 +1117,7 @@ function DashboardContent({ locale = "en" }) {
             <TablesTab slug={clientSlug} />
           )}
           {activeTab === 'share' && (
-            <ShareTab slug={clientSlug} />
+            <ShareTab slug={clientSlug} language={invitationLanguage(userOrder?.details)} />
           )}
           {activeTab === 'contact' && (
             <ContactUsTab currentUser={currentUser} />
@@ -2932,7 +2933,7 @@ function RsvpsTab({ slug }) {
 
 function TablesTab({ slug }) { return <SeatingPlanner key={slug} slug={slug} />; }
 
-function ShareTab({ slug }) {
+function ShareTab({ slug, language }) {
   const [copied, setCopied] = useState(false);
   const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/invite/${slug}` : `https://folde-wedding.com/invite/${slug}`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(shareUrl)}`;
@@ -2993,7 +2994,7 @@ function ShareTab({ slug }) {
           <h4 style={{ fontSize: '0.85rem', fontWeight: 600, color: '#444', marginBottom: '0.75rem' }}>Quick Share Options</h4>
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <a
-              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('You are warmly invited to our wedding! View details and RSVP online here: ' + shareUrl)}`}
+              href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareCopy(language).message} ${shareUrl}`)}`}
               onClick={() => track('share', { method: 'whatsapp', content_type: 'invitation' })}
               target="_blank"
               rel="noopener noreferrer"
