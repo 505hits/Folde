@@ -47,6 +47,7 @@ async function open(browser, ids) {
   await page.addInitScript((origin) => {
     if (location.origin !== origin || top !== window) return;
     localStorage.setItem('folde-consent', 'denied');
+    localStorage.setItem('folde-review-o1', JSON.stringify({ done: true })); // the review question would cover the page
     localStorage.setItem('sb-pricing-test-auth-token', JSON.stringify({ access_token: 'fixture', refresh_token: 'fixture', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'fixture', email: 'test@example.invalid', user_metadata: {} } }));
   }, origin);
   await page.goto(origin + '/dashboard', { waitUntil: 'domcontentloaded', timeout: 120000 });

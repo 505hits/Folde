@@ -1,12 +1,16 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { textOpacity } from '@/lib/envelope-text.mjs';
+
+const EnvelopeInitials = dynamic(() => import('./EnvelopeInitials'), { ssr: false });
 
 /**
  * The sentence of an envelope, in the reader's language. It sits on the same
  * frame as the film (object-fit: cover) and fades with it, second for second.
+ * Envelopes that carry initials show the couple's own instead.
  */
-export default function EnvelopeText({ text, videoRef, fit = 'cover' }) {
+export default function EnvelopeText({ text, initials, videoRef, fit = 'cover' }) {
   const ref = useRef(null);
   useEffect(() => {
     const node = ref.current;
@@ -28,6 +32,7 @@ export default function EnvelopeText({ text, videoRef, fit = 'cover' }) {
     };
   }, [text?.mask, text?.picture, videoRef]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (initials) return <EnvelopeInitials initials={initials} videoRef={videoRef} fit={fit} />;
   if (!text) return null;
   const size = fit === 'contain' ? 'min' : 'max';
   const frame = {

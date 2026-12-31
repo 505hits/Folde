@@ -273,8 +273,8 @@ const selectStyle = {
   paddingRight: '2.5rem',
 };
 
-const LazyThumbnail = ({ src: storedSrc, language, isEnvelope = false, active = false, interactive = false }) => {
-  const { src, poster, text } = localizedEnvelope(storedSrc, language);
+const LazyThumbnail = ({ src: storedSrc, language, couple, isEnvelope = false, active = false, interactive = false }) => {
+  const { src, poster, text, initials } = localizedEnvelope(storedSrc, language, isEnvelope ? couple : undefined);
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
   const ref = useRef(null);
@@ -329,7 +329,7 @@ const LazyThumbnail = ({ src: storedSrc, language, isEnvelope = false, active = 
           playsInline
           style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
         />
-        {isEnvelope && <EnvelopeText text={text} videoRef={videoRef} />}
+        {isEnvelope && <EnvelopeText text={text} initials={initials} />}
         </>
       ) : (
         <div style={{ width: '100%', height: '100%', backgroundColor: '#222' }} />
@@ -338,24 +338,24 @@ const LazyThumbnail = ({ src: storedSrc, language, isEnvelope = false, active = 
   );
 };
 
-const renderMediaStartingFrame = (language, url, name, defaultColor = '#5C3A1E', isEnvelope = false, active = false, interactive = false) => {
+const renderMediaStartingFrame = (language, url, name, defaultColor = '#5C3A1E', isEnvelope = false, active = false, interactive = false, couple = undefined) => {
   if (!url) {
     return <div style={{ width: '100%', height: '100%', backgroundColor: defaultColor }} />;
   }
   const isImg = url.match(/\.(jpeg|jpg|gif|png|webp|svg)(\?.*)?$/i) || url.includes('Vector.png') || url.includes('romantic-moments-bea.png') || url.includes('300592484d1f31590325.png') || url.includes('hero-scratch-cover');
   if (isImg) {
-    const image = localizedEnvelope(url, language);
+    const image = localizedEnvelope(url, language, isEnvelope ? couple : undefined);
     return (
       <div style={{ position: 'relative', width: '100%', height: '100%' }}>
         <img src={image.src} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        {isEnvelope && <EnvelopeText text={image.text} />}
+        {isEnvelope && <EnvelopeText text={image.text} initials={image.initials} />}
       </div>
     );
   }
   if (url.includes('cloudflarestream')) {
     return <img src={url.replace('manifest/video.m3u8', 'thumbnails/thumbnail.jpg?time=0s')} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />;
   }
-  return <LazyThumbnail src={url} language={language} isEnvelope={isEnvelope} active={active} interactive={interactive} />;
+  return <LazyThumbnail src={url} language={language} couple={couple} isEnvelope={isEnvelope} active={active} interactive={interactive} />;
 };
 
 const labelStyle = {
@@ -661,6 +661,10 @@ function CheckoutContent({ locale = "en" }) {
 
   const envObj = ORDERED_ENVELOPE_OPTIONS.find(e => e.id === selectedEnvelope);
   const heroObj = HERO_VIDEO_OPTIONS.find(h => h.id === selectedHeroVideo);
+
+  // The names as typed, without the placeholders of the preview: the envelopes
+  // show the couple's initials only once there is a name.
+  const typedCouple = useMemo(() => ({ partner1: debouncedAccount.name, partner2: debouncedAccount.partnerName }), [debouncedAccount.name, debouncedAccount.partnerName]);
 
   const previewData = useMemo(() => ({
     language: locale,
@@ -1745,7 +1749,7 @@ function CheckoutContent({ locale = "en" }) {
                           }}
                         >
                           <div style={{ width: '100%', height: '160px', borderRadius: '10px', overflow: 'hidden', backgroundColor: env.color || '#ccc', position: 'relative' }}>
-                            {renderMediaStartingFrame(locale, env.url, env.name, env.color || '#4a1523', true)}
+                            {renderMediaStartingFrame(locale, env.url, env.name, env.color || '#4a1523', true, false, false, typedCouple)}
                           </div>
                           <div style={{ fontSize: '0.7rem', fontWeight: isSelected ? 700 : 500, marginTop: '0.4rem', color: isSelected ? '#5C3A1E' : '#444', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>
                             {env.name.replace(' Envelope', '')}
@@ -1924,7 +1928,7 @@ function CheckoutContent({ locale = "en" }) {
                 <div className="preview-phone-frame">
                   <div className="preview-phone-screen" ref={previewPhoneScreenRef}>
                     <div className="preview-phone-template-inner">
-                      <BordeauxTemplate embedded key={`${selectedEnvelope}-${envelopeKey}-${selectedTheme}`} data={previewData} editMode={false} autoPlaySimulation={false} activateEnvelopeOnHover heroHeight="970px" />
+                      <BordeauxTemplate embedded key={`${selectedEnvelope}-${envelopeKey}-${selectedTheme}`} data={{ ...previewData, couple: typedCouple }} editMode={false} autoPlaySimulation={false} activateEnvelopeOnHover heroHeight="970px" />
                     </div>
                   </div>
                 </div>
@@ -2111,7 +2115,7 @@ function CheckoutContent({ locale = "en" }) {
                               {e.id === 'env_custom' ? (
                                 <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#555' }}>Upload</span>
                               ) : (
-                                renderMediaStartingFrame(locale, e.url, e.name, e.color || '#4a1523', true)
+                                renderMediaStartingFrame(locale, e.url, e.name, e.color || '#4a1523', true, false, false, typedCouple)
                               )}
                             </div>
                             <div style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: '0.5rem', color: isSelected ? '#5C3A1E' : '#333', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>

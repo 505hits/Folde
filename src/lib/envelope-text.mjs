@@ -1,3 +1,5 @@
+import { initialedEnvelope } from './envelope-initials.mjs';
+
 // Envelopes whose film had a sentence filmed into it. Each one has a copy
 // without the sentence (public/videos/clean); the sentence is laid over it in the
 // language of the invitation, with the place, size, colour and fade of the original.
@@ -34,8 +36,10 @@ const envelopeName = (url) => {
   return local && Object.hasOwn(ENVELOPES, local[1]) ? local[1] : null;
 };
 
-/** What to show for a stored envelope address: film, still picture and sentence. */
-export function localizedEnvelope(url, language) {
+/** What to show for a stored envelope address: film, still picture, sentence or initials. */
+export function localizedEnvelope(url, language, couple) {
+  const initialed = typeof url === 'string' ? initialedEnvelope(url, language, couple) : null;
+  if (initialed) return initialed;
   const name = typeof url === 'string' ? envelopeName(url) : null;
   const lang = LANGUAGES.includes(language) ? language : 'en';
   const envelope = name && ENVELOPES[name];

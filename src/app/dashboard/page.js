@@ -1467,7 +1467,7 @@ function InvitationTab({ eventInfo, slug, setEventInfo, allEventInfo, selectedTh
   };
 
   const renderMediaStartingFrame = (url, name, defaultColor = '#5C3A1E', kind = 'hero', templateId) => (
-    <MediaThumbnail url={url} name={name} color={defaultColor} kind={kind} templateId={templateId} language={local.language} />
+    <MediaThumbnail url={url} name={name} color={defaultColor} kind={kind} templateId={templateId} language={local.language} couple={local} />
   );
 
   const handleTimelineChange = (index, field, value) => {

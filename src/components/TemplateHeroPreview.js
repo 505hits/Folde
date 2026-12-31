@@ -68,7 +68,7 @@ export default function TemplateHeroPreview({
   language = 'en'
 }) {
   const copy = getTranslation(language);
-  const { src: envelopeSrc, poster: cleanPoster, text: envelopeText } = localizedEnvelope(storedEnvelope, language);
+  const { src: envelopeSrc, poster: cleanPoster, text: envelopeText, initials } = localizedEnvelope(storedEnvelope, language, { partner1, partner2 });
   const { src: videoSrc, poster: cleanHeroPoster } = localizedEnvelope(heroSrc, language);
   const [envelopeDismissed, setEnvelopeDismissed] = useState(!showEnvelope);
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
@@ -207,7 +207,7 @@ export default function TemplateHeroPreview({
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           )}
-          <EnvelopeText text={envelopeText} videoRef={envelopeVideoRef} />
+          <EnvelopeText text={envelopeText} initials={initials} videoRef={envelopeVideoRef} />
         </div>
       )}
 

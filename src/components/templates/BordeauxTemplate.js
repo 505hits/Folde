@@ -418,8 +418,8 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
   const [envelopeVideoActive, setEnvelopeVideoActive] = useState(autoOpenEnvelope);
   const [heroVideoActive, setHeroVideoActive] = useState(autoOpenEnvelope);
   const envelopeVideoRef = useRef(null);
-  // The sentence on the envelope follows the language of the invitation.
-  const envelope = localizedEnvelope(data?.videos?.envelope || "/videos/bordeaux.mp4", data?.language);
+  // The sentence on the envelope follows the language of the invitation, the initials its names.
+  const envelope = localizedEnvelope(data?.videos?.envelope || "/videos/bordeaux.mp4", data?.language, data?.couple || { ...data, ...data?.localizedContent?.[data?.language || 'en'] });
   const envelopeSrc = envelope.src;
   const heroVideoRef = useRef(null);
   const audioRef = useRef(null);
@@ -770,7 +770,7 @@ function BordeauxTemplate({ data, editMode = false, autoPlaySimulation = false, 
                 style={{ objectFit: envelopeFit, objectPosition: 'center center', width: '100%', height: '100%', backgroundColor: envelopeBackground || theme.bgColor }}
               />
             )}
-            <EnvelopeText text={envelope.text} videoRef={envelopeVideoRef} fit={envelopeFit} />
+            <EnvelopeText text={envelope.text} initials={envelope.initials} videoRef={envelopeVideoRef} fit={envelopeFit} />
           </div>
         )}
 
