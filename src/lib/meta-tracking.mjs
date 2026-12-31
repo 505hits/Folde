@@ -12,7 +12,7 @@ export function readCookie(header, name) {
 export function isTrackingPage(path = '') {
   const page = path.replace(/^\/(fr|es)(?=\/|$)/, '') || '/';
   if (/^\/(invite|dashboard|guest-gallery|guest-upload|api)(\/|$)/.test(page)) return false;
-  return page === '/' || /^\/(blog|checkout|success|collections|modeles-faire-part|plantillas-invitaciones|packages|tarifs|precios|approach|notre-methode|como-trabajamos|story|notre-histoire|nuestra-historia|privacy|confidentialite|privacidad|legal|mentions-legales|aviso-legal|terms|cgv|condiciones|faire-part-mariage-numerique|invitaciones-de-boda-digitales|kissing-couple-wedding-invitation|affiliates|affiliation|afiliados)(\/|$)/.test(page);
+  return page === '/' || /^\/(blog|checkout|success|collections|modeles-faire-part|plantillas-invitaciones|packages|tarifs|precios|approach|notre-methode|como-trabajamos|story|notre-histoire|nuestra-historia|privacy|confidentialite|privacidad|legal|mentions-legales|aviso-legal|terms|cgv|condiciones|faire-part-mariage-numerique|invitaciones-de-boda-digitales|kissing-couple-wedding-invitation|affiliates|affiliation|afiliados|digital-wedding-invitations|animated-wedding-invitations|faire-part-mariage-anime|invitaciones-de-boda-animadas|online-wedding-rsvp|rsvp-mariage-en-ligne|confirmacion-asistencia-boda-online|whatsapp-wedding-invitations|faire-part-mariage-whatsapp|invitaciones-de-boda-whatsapp|digital-wedding-invitation-cost|prix-faire-part-mariage-numerique|precio-invitaciones-de-boda-digitales)(\/|$)/.test(page);
 }
 
 export function hasAdsConsent() {

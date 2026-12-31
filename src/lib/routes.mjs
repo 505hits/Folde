@@ -13,7 +13,12 @@ export const PAGE_SLUGS = {
   story: { en: "story", fr: "notre-histoire", es: "nuestra-historia" },
   blog: { en: "blog", fr: "blog", es: "blog" },
   affiliates: { en: "affiliates", fr: "affiliation", es: "afiliados" },
-  landing: { fr: "faire-part-mariage-numerique", es: "invitaciones-de-boda-digitales" },
+  // Search landing pages, outside the purchase funnel (see topic-content.js).
+  landing: { en: "digital-wedding-invitations", fr: "faire-part-mariage-numerique", es: "invitaciones-de-boda-digitales" },
+  animated: { en: "animated-wedding-invitations", fr: "faire-part-mariage-anime", es: "invitaciones-de-boda-animadas" },
+  rsvp: { en: "online-wedding-rsvp", fr: "rsvp-mariage-en-ligne", es: "confirmacion-asistencia-boda-online" },
+  whatsapp: { en: "whatsapp-wedding-invitations", fr: "faire-part-mariage-whatsapp", es: "invitaciones-de-boda-whatsapp" },
+  cost: { en: "digital-wedding-invitation-cost", fr: "prix-faire-part-mariage-numerique", es: "precio-invitaciones-de-boda-digitales" },
   legal: { en: "legal", fr: "mentions-legales", es: "aviso-legal" },
   privacy: { en: "privacy", fr: "confidentialite", es: "privacidad" },
   terms: { en: "terms", fr: "cgv", es: "condiciones" },

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { landingContent } from "@/lib/landing-content";
 import { absolute, pagePath } from "@/lib/routes.mjs";
 import { breadcrumbSchema, faqSchema, productSchema } from "@/lib/seo";
+import TopicLinks from "@/components/TopicLinks";
 import ArticleCta from "@/components/ArticleCta";
 import styles from "@/app/blog/blog.module.css";
 
@@ -58,6 +59,7 @@ export default function LandingPage({ locale }) {
           <p>{c.finalText}</p>
           <div className={styles.introActions}><Link className={styles.primaryButton} href={`${root}/checkout`}>{c.finalButton}</Link></div>
         </section>
+        <TopicLinks locale={locale} current="landing" />
       </div>
     </main>
   );

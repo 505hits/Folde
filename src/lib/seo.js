@@ -56,6 +56,16 @@ export function articleAlternates(locale, post) {
   return { canonical, languages };
 }
 
+// English search landing pages (the French and Spanish ones go through localized-route.js).
+export function topicMetadata(locale, key, { metaTitle: title, description }) {
+  const url = absolute(pagePath(locale, key));
+  return {
+    title: { absolute: title }, description, alternates: pageAlternates(locale, key),
+    openGraph: { title, description, type: "website", siteName: "FOLDÈ Wedding", locale: "en_US", url, images: [OG_IMAGE] },
+    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
+  };
+}
+
 export const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",

@@ -11,6 +11,8 @@ import BlogArticle from "@/app/blog/[slug]/page";
 import Checkout from "@/app/checkout/page";
 import Dashboard from "@/app/dashboard/page";
 import Success from "@/app/success/page";
+import TopicPage from "@/components/TopicPage";
+import { TOPIC_KEYS, topicContent } from "@/lib/topic-content";
 import LandingPage from "@/components/LandingPage";
 import LegalPage from "@/components/LegalPage";
 import { legalComplete } from "@/lib/legal";
@@ -56,7 +58,8 @@ export function localizedMetadata(locale, segments, getPost, pageMetadata) {
       twitter: { card: "summary_large_image", title: post.title, description: post.description, images: [post.heroImage] },
     };
   }
-  const page = pageMetadata[route.key];
+  const topic = TOPIC_KEYS.includes(route.key) && topicContent[locale][route.key];
+  const page = topic ? { title: topic.metaTitle, description: topic.description } : pageMetadata[route.key];
   const url = absolute(pagePath(locale, route.key));
   const hidden = ["legal", "privacy", "terms"].includes(route.key) && !legalComplete();
   return {
@@ -74,6 +77,7 @@ export function renderLocalized(locale, segments, getPost) {
   if (!route) notFound();
   if (route.type === "article") return <BlogArticle locale={locale} params={Promise.resolve({ slug: route.slug })} />;
   if (route.type === "design") return <DesignPage id={route.id} locale={locale} />;
+  if (TOPIC_KEYS.includes(route.key)) return <TopicPage topic={route.key} locale={locale} />;
   switch (route.key) {
     case "home": return <Home locale={locale} />;
     case "collections": return <Collections locale={locale} />;

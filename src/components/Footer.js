@@ -4,6 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { localizeHref, pagePath } from "@/lib/routes.mjs";
 
+// Search landing pages. Kept here (not imported) so their full text never
+// reaches the browser with the footer.
+const TOPICS = [
+  ["landing", "Digital wedding invitations", "Faire-part de mariage numérique", "Invitaciones de boda digitales"],
+  ["animated", "Animated invitations", "Faire-part animé", "Invitaciones animadas"],
+  ["rsvp", "Online RSVP", "RSVP en ligne", "Confirmación online"],
+  ["whatsapp", "WhatsApp invitations", "Faire-part WhatsApp", "Invitaciones por WhatsApp"],
+  ["cost", "Invitation cost", "Prix d’un faire-part", "Precio de una invitación"],
+];
+
 export default function Footer() {
   const pathname = usePathname();
   const locale = pathname?.startsWith("/es") ? "es" : pathname?.startsWith("/fr") ? "fr" : "en";
@@ -44,13 +54,15 @@ export default function Footer() {
         <div className="footer-links">
           <Link href={link("/")}>{t.home}</Link>
           <Link href={link("/collections")}>{t.collections}</Link>
-          {locale !== "en" && <Link href={pagePath(locale, "landing")}>{locale === "fr" ? "Faire-part de mariage numérique" : "Invitaciones de boda digitales"}</Link>}
           <Link href={link("/blog")}>{locale === "fr" ? "Blog" : locale === "es" ? "Blog" : "Journal"}</Link>
           <Link href={link("/approach")}>{t.process}</Link>
           <Link href={link("/packages")}>{t.packages}</Link>
           <Link href={link("/story")}>{t.about}</Link>
           <Link href={link("/dashboard")}>{t.dashboard}</Link>
           <Link href={pagePath(locale, "affiliates")}>{locale === "fr" ? "Affiliation" : locale === "es" ? "Afiliados" : "Affiliates"}</Link>
+        </div>
+        <div className="footer-links" style={{ marginTop: '1rem' }}>
+          {TOPICS.map(([key, en, fr, es]) => <Link key={key} href={pagePath(locale, key)}>{{ en, fr, es }[locale]}</Link>)}
         </div>
         <div className="footer-links" style={{ marginTop: '1rem' }}>
           <Link href="mailto:folde.wedding@gmail.com">folde.wedding@gmail.com</Link>
