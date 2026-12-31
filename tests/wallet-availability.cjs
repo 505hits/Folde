@@ -5,7 +5,7 @@ const stripeMock = function () {
     const events = {};
     return {
       createPaymentElement() {
-        return { on() {}, mount(el) { el.textContent = 'Card fixture'; }, destroy() {} };
+        return { on(name, callback) { if (name === 'ready') this.ready = callback; }, mount(el) { el.textContent = 'Card fixture'; this.ready({}); }, destroy() {} };
       },
       createExpressCheckoutElement(options) {
         window.walletOptions = options;
@@ -23,18 +23,22 @@ const stripeMock = function () {
         };
       },
       loadActions: async () => ({type:'success', actions:{confirm: async args => {
-        window.confirmed = args.expressCheckoutConfirmEvent.paymentType;
+        // Real Stripe.js rule: the session already carries its return_url, so a
+        // second address makes confirm() throw before any payment is attempted.
+        if ('returnUrl' in (args || {})) throw new Error('You cannot provide `returnUrl` to confirm() when `return_url` was already provided when creating the Checkout Session.');
+        window.confirmed = args?.expressCheckoutConfirmEvent?.paymentType || 'card';
+        if (window.approve) return {type:'success', session:{}};
         return {type:'error',error:{message:'Simulated decline'}};
       }}})
     };
   }};
 };
-const origin = 'http://localhost:3115';
+const origin = process.env.TEST_BASE_URL || 'http://localhost:3115';
 
 (async () => {
   const browser = await chromium.launch();
   try {
-    for (const method of ['applePay','googlePay']) {
+    for (const method of ['applePay','googlePay','card']) {
       const width = 390, signed = true;
       const page = await browser.newPage({ viewport: { width, height: width === 320 ? 568 : 850 }, isMobile: width < 768 });
       page.setDefaultTimeout(20000);
@@ -57,12 +61,17 @@ const origin = 'http://localhost:3115';
       await page.goto(origin+'/fr/tarifs',{waitUntil:'load',timeout:90000});
       await page.locator('button[class*=purchaseButton]').click();
       await page.waitForFunction(() => window.setMethod);
-      assert.equal(await page.evaluate(name => walletOptions.paymentMethods[name],method),'always');
+      if (method !== 'card') assert.equal(await page.evaluate(name => walletOptions.paymentMethods[name],method),'always');
       await page.getByText('Card fixture').waitFor();
-      await page.evaluate(name => window.setMethod(name),method);
-      await page.getByText('Wallet fixture').click();
+      const pay = method === 'card' ? page.getByRole('button', { name: 'Confirmer le paiement' }) : page.getByText('Wallet fixture');
+      if (method !== 'card') await page.evaluate(name => window.setMethod(name),method);
+      await pay.click();
       await page.waitForFunction(name => window.confirmed === name,method);
       await page.getByText('Card fixture').waitFor();
+      await page.getByText('Simulated decline').waitFor(); // Stripe's own reason, not our generic message
+      await page.evaluate(() => { window.approve = true; });
+      await pay.click();
+      await page.waitForURL('**/success**', { timeout: 20000 });
       console.log('PASS',method);
       await page.close();
     }

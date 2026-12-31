@@ -149,14 +149,17 @@ export default function StripeCheckoutSheet({
           const paymentType = expressCheckoutConfirmEvent ? expressCheckoutConfirmEvent.expressPaymentType || expressCheckoutConfirmEvent.paymentType || 'wallet' : 'card';
           track('add_payment_info', { payment_type: paymentType, currency: 'USD', value: Number(amount), event_id: `payment_${sessionId}`, items: [planItem(planName)] });
           try {
-            const confirmation = await result.actions.confirm({ returnUrl, redirect: 'always', ...(expressCheckoutConfirmEvent ? { expressCheckoutConfirmEvent } : {}) });
+            // No returnUrl here: the session already has its return_url, and Stripe.js
+            // refuses every payment (card and wallets) when both are given.
+            const confirmation = await result.actions.confirm({ redirect: 'always', ...(expressCheckoutConfirmEvent ? { expressCheckoutConfirmEvent } : {}) });
             if (!alive) return;
             if (confirmation.type === 'error') {
               track('payment_failed', { payment_type: paymentType, reason: String(confirmation.error.code || 'declined').slice(0, 60) });
               setError(confirmation.error.message || t.paymentFailed);
             }
             else window.location.assign(returnUrl);
-          } catch {
+          } catch (cause) {
+            console.error('Payment confirmation failed', cause);
             track('payment_failed', { payment_type: paymentType, reason: 'unexpected' });
             if (alive) setError(t.paymentFailed);
           }
